@@ -1674,6 +1674,8 @@ async function generatePrompt() {
 }
 
 function renderResults(data) {
+  // Met à jour les options selon le domaine détecté
+  updateOptionsForDomain(data.domain || 'autre');
   document.getElementById('meta-intent').textContent     = data.intent || '';
   document.getElementById('meta-domain').textContent     = data.domain ? '⬡ '+data.domain : '';
   document.getElementById('meta-complexity').textContent = data.complexity ? '◎ '+data.complexity : '';
@@ -1993,7 +1995,7 @@ async function loadCollections() {
       item.appendChild(left);
       item.appendChild(countEl);
 
-      // Clic → filtre les prompts de ce dossier
+      // Clic sur filtre les prompts de ce dossier
       item.onclick = () => {
         const filtered = allPrompts.filter(p =>
           (p.collection || 'général') === name
@@ -2154,6 +2156,142 @@ document.getElementById('folder-modal-overlay')?.addEventListener('click', (e) =
 document.getElementById('folder-name-input')?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') createFolder();
 });
+
+
+// 
+// OPTIONS INTELLIGENTES PAR DOMAINE
+// 
+
+// Options pertinentes selon le domaine
+const DOMAIN_OPTIONS = {
+  code: [
+    { id: 'lang',    emoji: '', label: 'Préciser le langage',      value: 'Précise le langage de programmation cible' },
+    { id: 'errors',  emoji: '', label: 'Gestion des erreurs',      value: 'Inclure la gestion des erreurs et exceptions' },
+    { id: 'tests',   emoji: '', label: 'Avec tests unitaires',      value: 'Inclure des tests unitaires' },
+    { id: 'comments',emoji: '', label: 'Commenter le code',         value: 'Ajouter des commentaires explicatifs dans le code' },
+    { id: 'optimize',emoji: '', label: 'Optimiser les performances', value: 'Optimiser pour la performance et la lisibilité' },
+    { id: 'secure',  emoji: '', label: 'Bonnes pratiques sécurité', value: 'Appliquer les bonnes pratiques de sécurité' },
+  ],
+  business: [
+    { id: 'kpi',     emoji: '', label: 'Inclure des KPIs',          value: 'Inclure des indicateurs de performance mesurables' },
+    { id: 'roi',     emoji: '', label: 'Calcul ROI',                value: 'Inclure une analyse de retour sur investissement' },
+    { id: 'exec',    emoji: '', label: 'Format exécutif',           value: 'Format synthétique pour décideurs et executives' },
+    { id: 'action',  emoji: '', label: "Plan d'action concret",    value: "Inclure un plan d'action avec étapes concrètes" },
+    { id: 'risks',   emoji: '', label: 'Analyse des risques',       value: 'Identifier et analyser les risques potentiels' },
+    { id: 'bench',   emoji: '', label: 'Benchmark concurrents',     value: 'Inclure une comparaison avec la concurrence' },
+  ],
+  redaction: [
+    { id: 'tone',    emoji: '', label: 'Ton persuasif',             value: 'Adopter un ton persuasif et engageant' },
+    { id: 'seo',     emoji: '', label: 'Optimisé SEO',              value: 'Optimiser pour le référencement naturel SEO' },
+    { id: 'cta',     emoji: '', label: "Appel à l'action",         value: "Inclure un appel à l'action fort et clair" },
+    { id: 'story',   emoji: '', label: 'Storytelling',              value: 'Utiliser la technique du storytelling narratif' },
+    { id: 'hook',    emoji: '', label: 'Accroche percutante',       value: 'Commencer par une accroche forte et mémorable' },
+    { id: 'social',  emoji: '', label: 'Adapté réseaux sociaux',    value: 'Format adapté aux réseaux sociaux avec hashtags' },
+  ],
+  analyse: [
+    { id: 'method',  emoji: '', label: 'Méthodologie rigoureuse',   value: "Utiliser une méthodologie d'analyse rigoureuse" },
+    { id: 'visual',  emoji: '', label: 'Visualisations suggérées',  value: 'Suggérer des graphiques et visualisations adaptés' },
+    { id: 'sources', emoji: '', label: 'Citer les sources',         value: 'Citer les sources et références bibliographiques' },
+    { id: 'summary', emoji: '', label: 'Résumé exécutif',           value: 'Inclure un résumé exécutif en introduction' },
+    { id: 'bias',    emoji: '', label: 'Identifier les biais',      value: 'Identifier et mentionner les biais potentiels' },
+    { id: 'reco',    emoji: '', label: 'Recommandations finales',   value: 'Conclure avec des recommandations concrètes' },
+  ],
+  education: [
+    { id: 'level',   emoji: '', label: "Adapter au niveau",         value: "Adapter le contenu au niveau de l'apprenant" },
+    { id: 'examples',emoji: '', label: 'Exemples concrets',         value: 'Utiliser des exemples concrets et accessibles' },
+    { id: 'quiz',    emoji: '', label: 'Questions de contrôle',     value: 'Inclure des questions pour vérifier la compréhension' },
+    { id: 'simple',  emoji: '', label: 'Langage simple',            value: 'Utiliser un langage simple et accessible' },
+    { id: 'steps',   emoji: '', label: 'Étapes progressives',       value: 'Décomposer en étapes progressives et logiques' },
+    { id: 'recap',   emoji: '', label: 'Résumé final',              value: 'Inclure un résumé des points clés à la fin' },
+  ],
+  marketing: [
+    { id: 'persona', emoji: '', label: 'Définir le persona',        value: 'Définir et cibler un persona précis' },
+    { id: 'funnel',  emoji: '', label: 'Funnel de conversion',      value: 'Structurer selon le funnel de conversion AIDA' },
+    { id: 'viral',   emoji: '', label: 'Potentiel viral',           value: 'Maximiser le potentiel viral et le partage' },
+    { id: 'ab',      emoji: '', label: 'Version A/B test',          value: 'Proposer deux versions pour A/B testing' },
+    { id: 'emotion', emoji: '', label: 'Levier émotionnel',         value: 'Utiliser des leviers émotionnels et psychologiques' },
+    { id: 'urgency', emoji: '', label: "Créer l'urgence",          value: "Créer un sentiment d'urgence et de rareté" },
+  ],
+  // Options génériques pour les autres domaines
+  autre: [
+    { id: 'detail',  emoji: '', label: 'Très détaillé',            value: 'Être très détaillé et exhaustif' },
+    { id: 'concise', emoji: '', label: 'Concis et direct',          value: "Être concis, direct et aller à l'essentiel" },
+    { id: 'example', emoji: '', label: 'Avec exemples',             value: 'Illustrer avec des exemples concrets' },
+    { id: 'step',    emoji: '', label: 'Étapes numérotées',         value: 'Organiser en étapes numérotées claires' },
+    { id: 'formal',  emoji: '', label: 'Ton professionnel',         value: 'Adopter un ton professionnel et formel' },
+    { id: 'simple',  emoji: '', label: 'Langage accessible',        value: 'Utiliser un langage simple et accessible' },
+  ]
+};
+
+// Domaine actuel détecté
+let currentDomain = 'autre';
+
+// Met à jour les options selon le domaine détecté
+function updateOptionsForDomain(domain) {
+  currentDomain = domain || 'autre';
+  const options = DOMAIN_OPTIONS[currentDomain] || DOMAIN_OPTIONS['autre'];
+  const grid = document.getElementById('options-grid');
+  if (!grid) return;
+
+  // Récupère les options sauvegardées
+  const saved = JSON.parse(localStorage.getItem('pc_options_' + currentDomain) || '{}');
+
+  grid.innerHTML = '';
+  options.forEach(opt => {
+    const label = document.createElement('label');
+    label.className = 'option-check' + (saved[opt.id] ? ' checked' : '');
+    label.id = 'opt-' + opt.id;
+
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.id = 'check-' + opt.id;
+    input.checked = saved[opt.id] || false;
+    input.dataset.value = opt.value;
+    input.onchange = () => {
+      label.classList.toggle('checked', input.checked);
+      saveOptions();
+    };
+
+    const span = document.createElement('span');
+    span.textContent = opt.emoji + ' ' + opt.label;
+
+    label.appendChild(input);
+    label.appendChild(span);
+    grid.appendChild(label);
+  });
+
+  // Met à jour le titre avec le domaine
+  const title = document.getElementById('options-domain-label');
+  if (title) {
+    const domainNames = {
+      code: '💻 Dev & Code', business: '💼 Business',
+      redaction: '✍️ Rédaction', analyse: '🔬 Analyse',
+      education: '🎓 Éducation', marketing: '📈 Marketing',
+      autre: '⚙️ Général'
+    };
+    title.textContent = domainNames[currentDomain] || 'Options';
+  }
+}
+
+// Sauvegarde les options par domaine
+function saveOptions() {
+  const checks = document.querySelectorAll('#options-grid input[type="checkbox"]');
+  const saved = {};
+  checks.forEach(c => { saved[c.id.replace('check-', '')] = c.checked; });
+  localStorage.setItem('pc_options_' + currentDomain, JSON.stringify(saved));
+}
+
+// Construit le texte des options cochées
+function buildOptionsText() {
+  const checks = document.querySelectorAll('#options-grid input[type="checkbox"]:checked');
+  const values = Array.from(checks).map(c => c.dataset.value).filter(Boolean);
+  return values.length > 0 ? values.join('. ') + '.' : '';
+}
+
+// Charge les options sauvegardées pour le domaine actuel
+function loadSavedOptions() {
+  updateOptionsForDomain('autre');
+}
 
 </script>
 
