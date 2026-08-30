@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptCraft — Prompt partagé</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f7f4ef;--ink:#1a1612;--muted:#8a857d;--card:#ffffff;
+  --border:#e2ddd6;--amber:#e8740c;--amber-lt:#fff0e0;
+  --shadow:0 4px 24px rgba(26,22,18,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:'Instrument Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+
+/* NAV */
+.nav{padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(247,244,239,.92);backdrop-filter:blur(12px);}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:.5rem;}
+.nav-logo span{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--amber);background:var(--amber-lt);padding:.2em .6em;border-radius:100px;letter-spacing:.1em;text-transform:uppercase;}
+.nav-cta{background:var(--amber);color:#fff;font-family:'Instrument Sans',sans-serif;font-size:.82rem;font-weight:700;padding:.5em 1.2em;border-radius:100px;text-decoration:none;transition:all .18s;}
+.nav-cta:hover{background:#c9620a;}
+
+/* MAIN */
+.main{flex:1;max-width:780px;margin:0 auto;padding:3rem 1.5rem;width:100%;}
+
+.share-header{text-align:center;margin-bottom:2rem;}
+.share-eyebrow{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:.6rem;}
+.share-title{font-family:'DM Serif Display',serif;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--ink);margin-bottom:.5rem;}
+.share-meta{font-size:.82rem;color:var(--muted);}
+
+/* PROMPT CARD */
+.prompt-card{background:var(--ink);border-radius:16px;padding:2rem;box-shadow:var(--shadow);margin-bottom:1.5rem;}
+.prompt-card-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;}
+.prompt-text{font-family:'DM Mono',monospace;font-size:.82rem;line-height:1.75;color:rgba(255,255,255,.85);white-space:pre-wrap;}
+
+/* ACTIONS */
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-bottom:2rem;}
+.action-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6em 1.4em;border-radius:100px;font-family:'Instrument Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .18s;border:none;}
+.btn-copy{background:var(--amber);color:#fff;box-shadow:0 3px 12px rgba(232,116,12,.3);}
+.btn-copy:hover{background:#c9620a;transform:translateY(-1px);}
+.btn-copy.copied{background:var(--green,#276f4c);}
+.btn-try{background:var(--card);color:var(--ink);border:1.5px solid var(--border);}
+.btn-try:hover{border-color:var(--ink);background:var(--bg);}
+
+/* IA LAUNCHERS */
+.ia-section{background:var(--ink);border-radius:14px;padding:1.2rem 1.5rem;}
+.ia-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.8rem;}
+.ia-btns{display:flex;flex-wrap:wrap;gap:.5rem;}
+.ia-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45em 1em;border-radius:100px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);font-size:.78rem;font-weight:600;text-decoration:none;transition:all .2s;font-family:'Instrument Sans',sans-serif;}
+.ia-btn:hover{background:rgba(255,255,255,.18);color:#fff;transform:translateY(-1px);}
+
+/* LOADING / ERROR */
+.state-box{text-align:center;padding:4rem 2rem;}
+.state-icon{font-size:3rem;margin-bottom:1rem;}
+.state-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--ink);margin-bottom:.5rem;}
+.state-sub{font-size:.88rem;color:var(--muted);}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--amber);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* FOOTER */
+footer{text-align:center;padding:1.5rem;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);}
+footer a{color:var(--amber);text-decoration:none;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/" class="nav-logo">PromptCraft <span>beta</span></a>
+  <a href="https://getpromptcraft.org/" class="nav-cta">Créer mes prompts →</a>
+</nav>
+
+<main class="main">
+  <!-- Loading -->
+  <div class="state-box" id="state-loading">
+    <div class="spinner"></div>
+    <div class="state-title">Chargement du prompt...</div>
+  </div>
+
+  <!-- Error -->
+  <div class="state-box" id="state-error" style="display:none">
+    <div class="state-icon">🔍</div>
+    <div class="state-title">Prompt introuvable</div>
+    <div class="state-sub">Ce lien est invalide ou a été désactivé.</div>
+    <br>
+    <a href="https://getpromptcraft.org/" class="action-btn btn-try" style="display:inline-flex;margin-top:1rem;">Créer mon propre prompt →</a>
+  </div>
+
+  <!-- Content -->
+  <div id="state-content" style="display:none">
+    <div class="share-header">
+      <div class="share-eyebrow">Prompt partagé</div>
+      <h1 class="share-title" id="share-input"></h1>
+      <div class="share-meta" id="share-meta"></div>
+    </div>
+
+    <div class="prompt-card">
+      <div class="prompt-card-label">
+        <span>Prompt final — prêt à l'emploi</span>
+        <span id="share-domain"></span>
+      </div>
+      <div class="prompt-text" id="share-prompt"></div>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn btn-copy" id="copy-btn" onclick="copyPrompt()">
+        📋 Copier le prompt
+      </button>
+      <a href="https://getpromptcraft.org/" class="action-btn btn-try">
+        ✨ Créer le mien sur PromptCraft
+      </a>
+    </div>
+
+    <div class="ia-section">
+      <div class="ia-label">Ouvrir directement dans</div>
+      <div class="ia-btns" id="ia-btns"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Généré avec <a href="https://getpromptcraft.org/">PromptCraft</a> —
+  Designed & built by <strong>Ramatoulaye Diawane</strong> · © 2026
+</footer>
+
+<script>
+const API = 'https://promptcraft.today';
+let promptText = '';
+
+async function loadSharedPrompt() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');
+
+  if (!token) {
+    showError(); return;
+  }
+
+  try {
+    const res = await fetch(`${API}/shared/${token}`);
+    if (!res.ok) { showError(); return; }
+
+    const data = await res.json();
+    promptText = data.full_prompt;
+
+    // Titre
+    document.getElementById('share-input').textContent = data.user_input;
+    document.getElementById('share-meta').textContent =
+      `Domaine : ${data.domain || 'général'} · ${new Date(data.created_at).toLocaleDateString('fr-FR')}`;
+    document.getElementById('share-domain').textContent = data.domain || '';
+    document.getElementById('share-prompt').textContent = data.full_prompt;
+
+    // IA Launchers
+    const encoded = encodeURIComponent(data.full_prompt);
+    const launchers = [
+      { name: 'ChatGPT',    url: `https://chatgpt.com/?q=${encoded}`,             color: '#10a37f' },
+      { name: 'Claude',     url: `https://claude.ai/new?q=${encoded}`,             color: '#cc8844' },
+      { name: 'Gemini',     url: `https://gemini.google.com/app?prompt=${encoded}`,color: '#4285f4' },
+      { name: 'Perplexity', url: `https://www.perplexity.ai/?q=${encoded}`,        color: '#20b2aa' },
+      { name: 'Mistral',    url: `https://chat.mistral.ai/chat?q=${encoded}`,      color: '#ff6a00' },
+    ];
+
+    const btns = document.getElementById('ia-btns');
+    launchers.forEach(l => {
+      const a = document.createElement('a');
+      a.className = 'ia-btn';
+      a.href = l.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = l.name;
+      a.style.borderColor = l.color + '66';
+      a.onmouseover = () => a.style.background = l.color + '33';
+      a.onmouseout  = () => a.style.background = 'rgba(255,255,255,.08)';
+      btns.appendChild(a);
+    });
+
+    document.getElementById('state-loading').style.display = 'none';
+    document.getElementById('state-content').style.display = 'block';
+
+    // Titre de la page
+    document.title = `PromptCraft — ${data.user_input.slice(0, 50)}`;
+
+  } catch(err) {
+    showError();
+  }
+}
+
+function showError() {
+  document.getElementById('state-loading').style.display = 'none';
+  document.getElementById('state-error').style.display = 'block';
+}
+
+function copyPrompt() {
+  navigator.clipboard.writeText(promptText).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copié !';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copier le prompt';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+loadSharedPrompt();
+</script>
+</body>
+</html>

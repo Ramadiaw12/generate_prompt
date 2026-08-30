@@ -347,9 +347,9 @@ async def ask_gemini(
         raise HTTPException(status_code=500, detail=f"Erreur Gemini : {str(e)}")
 
 
-# ══════════════════════════════════════════════════════
+# 
 # MÉMOIRE INTELLIGENTE — favoris, tags, collections
-# ══════════════════════════════════════════════════════
+# 
 
 class UpdatePromptMeta(BaseModel):
     is_favorite: Optional[bool] = None

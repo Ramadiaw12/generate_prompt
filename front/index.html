@@ -924,26 +924,12 @@ svg#flow{display:block;width:100%;overflow:visible;}
 
 <!-- RESULTS -->
 <div id="results-section">
-  <div class="results-header">
-    <div class="results-title" id="lbl-results-title">Prompt structuré</div>
-    <div class="results-meta">
-      <span class="meta-chip" id="meta-intent"></span>
-      <span class="meta-chip domain" id="meta-domain"></span>
-      <span class="meta-chip complexity" id="meta-complexity"></span>
-    </div>
-  </div>
-  <div class="sections-grid">
-    <div class="section-card"><div class="section-card-label" style="color:var(--blue)" id="lbl-role">Rôle</div><div class="section-card-text" id="res-role"></div></div>
-    <div class="section-card"><div class="section-card-label" style="color:var(--teal)" id="lbl-context">Contexte</div><div class="section-card-text" id="res-context"></div></div>
-    <div class="section-card full"><div class="section-card-label" style="color:var(--green)" id="lbl-task">Tâche</div><div class="section-card-text" id="res-task"></div></div>
-    <div class="section-card"><div class="section-card-label" style="color:var(--amber)" id="lbl-format">Format de sortie</div><div class="section-card-text" id="res-output-format"></div></div>
-    <div class="section-card"><div class="section-card-label" style="color:var(--rose)" id="lbl-constraints">Contraintes</div><div class="section-card-text" id="res-constraints"></div></div>
-  </div>
   <div class="final-prompt-card">
     <div class="final-prompt-label">
       <span id="lbl-final-prompt">Prompt final — prêt à l'emploi</span>
       <div style="display:flex;gap:.5rem;align-items:center;">
         <button class="copy-btn" id="edit-btn" onclick="toggleEdit()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)">✏️ Modifier</button>
+        <button class="copy-btn" id="share-btn" onclick="sharePrompt()" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)">🔗 Partager</button>
         <button class="copy-btn" id="copy-btn" onclick="copyPrompt()">Copier</button>
       </div>
     </div>
@@ -989,63 +975,7 @@ svg#flow{display:block;width:100%;overflow:visible;}
 </div>
 
 <!-- SVG -->
-<div class="canvas-wrap">
-<svg id="flow" viewBox="0 0 1060 820" xmlns="http://www.w3.org/2000/svg">
-<defs>
-  <marker id="ah-amber" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5z" fill="#e8740c"/></marker>
-  <marker id="ah-blue" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5z" fill="#1a5fb4"/></marker>
-  <marker id="ah-green" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5z" fill="#276f4c"/></marker>
-  <marker id="ah-rose" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5z" fill="#b5193b"/></marker>
-  <marker id="ah-teal" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L0,7 L7,3.5z" fill="#0f7070"/></marker>
-  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e2ddd6"/></pattern>
-</defs>
-<rect width="1060" height="820" fill="url(#dots)" opacity=".5"/>
-<text x="44" y="30" font-family="DM Mono,monospace" font-size="8" fill="#8a857d" letter-spacing=".12em">PARAMÈTRES</text>
-<text x="340" y="30" font-family="DM Mono,monospace" font-size="8" fill="#8a857d" letter-spacing=".12em">STRUCTURE DU PROMPT</text>
-<text x="720" y="30" font-family="DM Mono,monospace" font-size="8" fill="#8a857d" letter-spacing=".12em">SORTIES / TYPES</text>
-<line x1="310" y1="20" x2="310" y2="800" stroke="#e2ddd6" stroke-width="1" stroke-dasharray="4 4"/>
-<line x1="680" y1="20" x2="680" y2="800" stroke="#e2ddd6" stroke-width="1" stroke-dasharray="4 4"/>
-<path class="arr arr-flow" d="M208,130 L340,200" stroke="#e8740c" stroke-width="2" marker-end="url(#ah-amber)"/>
-<path class="arr arr-flow" d="M208,225 L340,230" stroke="#e8740c" stroke-width="2" marker-end="url(#ah-amber)" style="animation-delay:.3s"/>
-<path class="arr arr-flow" d="M208,315 L340,260" stroke="#e8740c" stroke-width="2" marker-end="url(#ah-amber)" style="animation-delay:.6s"/>
-<path class="arr arr-flow" d="M208,405 L340,285" stroke="#e8740c" stroke-width="2" marker-end="url(#ah-amber)" style="animation-delay:.9s"/>
-<path class="arr arr-flow" d="M500,195 L500,310" stroke="#1a5fb4" stroke-width="2.5" marker-end="url(#ah-blue)" style="animation-delay:.2s"/>
-<path class="arr arr-flow" d="M500,390 L500,470" stroke="#276f4c" stroke-width="2.5" marker-end="url(#ah-green)" style="animation-delay:.4s"/>
-<path class="arr arr-flow" d="M500,550 L500,630" stroke="#0f7070" stroke-width="2.5" marker-end="url(#ah-teal)" style="animation-delay:.6s"/>
-<path class="arr" d="M650,350 L715,350" stroke="#276f4c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah-green)"/>
-<path class="arr" d="M650,430 L715,390" stroke="#276f4c" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah-green)"/>
-<path class="arr" d="M650,590 L715,620" stroke="#0f7070" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah-teal)"/>
-<path class="arr arr-flow" d="M665,180 L730,140" stroke="#b5193b" stroke-width="2" marker-end="url(#ah-rose)" style="animation-delay:.5s"/>
-<path class="arr arr-flow" d="M665,200 L730,220" stroke="#b5193b" stroke-width="2" marker-end="url(#ah-rose)" style="animation-delay:.8s"/>
-<path class="arr arr-flow" d="M420,680 C400,730 460,760 500,700" stroke="#0f7070" stroke-width="2" marker-end="url(#ah-teal)" style="animation-delay:1s"/>
-<g class="node n1" data-id="max-tokens"><rect class="card-bg" x="28" y="90" width="180" height="70" rx="12" fill="#fff0e0" stroke="#e8740c" stroke-width="1.5"/><text class="label" x="118" y="120" text-anchor="middle" fill="#e8740c">Max Tokens</text><text class="sublabel" x="118" y="137" text-anchor="middle" fill="#c4600a">input + output length</text><text class="badge" x="38" y="108" fill="#e8740c">PARAM</text></g>
-<g class="node n2" data-id="temperature"><rect class="card-bg" x="28" y="185" width="180" height="70" rx="12" fill="#fff0e0" stroke="#e8740c" stroke-width="1.5"/><text class="label" x="118" y="215" text-anchor="middle" fill="#e8740c">Temperature</text><text class="sublabel" x="118" y="232" text-anchor="middle" fill="#c4600a">randomness control</text><text class="badge" x="38" y="203" fill="#e8740c">PARAM</text></g>
-<g class="node n3" data-id="top-p"><rect class="card-bg" x="28" y="280" width="180" height="70" rx="12" fill="#fff0e0" stroke="#e8740c" stroke-width="1.5"/><text class="label" x="118" y="310" text-anchor="middle" fill="#e8740c">Top P</text><text class="sublabel" x="118" y="327" text-anchor="middle" fill="#c4600a">nucleus sampling</text><text class="badge" x="38" y="298" fill="#e8740c">PARAM</text></g>
-<g class="node n4" data-id="freq-penalty"><rect class="card-bg" x="28" y="375" width="180" height="70" rx="12" fill="#fff0e0" stroke="#e8740c" stroke-width="1.5"/><text class="label" x="118" y="402" text-anchor="middle" fill="#e8740c">Frequency</text><text class="label" x="118" y="419" text-anchor="middle" fill="#e8740c">Penalty</text><text class="sublabel" x="118" y="436" text-anchor="middle" fill="#c4600a">reduce repetition</text><text class="badge" x="38" y="393" fill="#e8740c">PARAM</text></g>
-<g class="node n5" data-id="prompt-central"><rect class="card-bg" x="328" y="150" width="340" height="68" rx="14" fill="#1a5fb4" stroke="#1a5fb4" stroke-width="0"/><text class="label" x="498" y="181" text-anchor="middle" fill="#fff" font-size="16">Prompt</text><text class="sublabel" x="498" y="200" text-anchor="middle" fill="#a8c4f0">Parameters ↔ Structure</text><text class="badge" x="338" y="167" fill="#a8c4f0">CORE</text></g>
-<g class="node n6" data-id="system-msg"><rect class="card-bg" x="328" y="310" width="330" height="80" rx="12" fill="#e4f5ec" stroke="#276f4c" stroke-width="1.5"/><text class="label" x="493" y="338" text-anchor="middle" fill="#276f4c">System Message</text><text class="sublabel" x="493" y="358" text-anchor="middle" fill="#276f4c">instructions · format · chain-of-thought</text><text class="sublabel" x="493" y="375" text-anchor="middle" fill="#276f4c">Fixed part of prompt</text><text class="badge" x="338" y="326" fill="#276f4c">FIXED</text></g>
-<g class="node n7" data-id="few-shot-ex"><rect class="card-bg" x="328" y="468" width="330" height="80" rx="12" fill="#e4f5ec" stroke="#276f4c" stroke-width="1.5"/><text class="label" x="493" y="496" text-anchor="middle" fill="#276f4c">Few Shot Examples</text><text class="sublabel" x="493" y="516" text-anchor="middle" fill="#276f4c">Input → Output exemplars</text><text class="sublabel" x="493" y="533" text-anchor="middle" fill="#276f4c">Outputs need not be golden</text><text class="badge" x="338" y="484" fill="#276f4c">FIXED</text></g>
-<g class="node n8" data-id="user-input"><rect class="card-bg" x="328" y="626" width="330" height="76" rx="12" fill="#e0f5f5" stroke="#0f7070" stroke-width="1.5"/><text class="label" x="493" y="654" text-anchor="middle" fill="#0f7070">User Input</text><text class="sublabel" x="493" y="674" text-anchor="middle" fill="#0f7070">format from system message</text><text class="sublabel" x="493" y="691" text-anchor="middle" fill="#0f7070">Variable part of prompt</text><text class="badge" x="338" y="642" fill="#0f7070">VARIABLE</text></g>
-<g class="node n9" data-id="zero-shot"><rect class="card-bg" x="730" y="96" width="200" height="68" rx="12" fill="#fce8ed" stroke="#b5193b" stroke-width="1.5"/><text class="label" x="830" y="124" text-anchor="middle" fill="#b5193b">Zero Shot</text><text class="label" x="830" y="141" text-anchor="middle" fill="#b5193b">Prompt</text><text class="sublabel" x="830" y="157" text-anchor="middle" fill="#b5193b">no examples needed</text><text class="badge" x="740" y="114" fill="#b5193b">TYPE</text></g>
-<g class="node n10" data-id="few-shot-out"><rect class="card-bg" x="730" y="192" width="200" height="68" rx="12" fill="#fce8ed" stroke="#b5193b" stroke-width="1.5"/><text class="label" x="830" y="220" text-anchor="middle" fill="#b5193b">Few Shot</text><text class="label" x="830" y="237" text-anchor="middle" fill="#b5193b">Prompt</text><text class="sublabel" x="830" y="253" text-anchor="middle" fill="#b5193b">guided by examples</text><text class="badge" x="740" y="210" fill="#b5193b">TYPE</text></g>
-<g class="node n11" data-id="fixed-part"><rect class="card-bg" x="730" y="316" width="200" height="120" rx="12" fill="#e4f5ec" stroke="#276f4c" stroke-width="1.5" stroke-dasharray="5 3"/><text class="label" x="830" y="358" text-anchor="middle" fill="#276f4c">Fixed Part</text><text class="sublabel" x="830" y="378" text-anchor="middle" fill="#276f4c">System Message</text><text class="sublabel" x="830" y="395" text-anchor="middle" fill="#276f4c">Few Shot Examples</text><text class="sublabel" x="830" y="412" text-anchor="middle" fill="#276f4c">Stable across requests</text><text class="badge" x="740" y="334" fill="#276f4c">OUTPUT</text></g>
-<g class="node n12" data-id="variable-part"><rect class="card-bg" x="730" y="594" width="200" height="90" rx="12" fill="#e0f5f5" stroke="#0f7070" stroke-width="1.5" stroke-dasharray="5 3"/><text class="label" x="830" y="628" text-anchor="middle" fill="#0f7070">Variable Part</text><text class="sublabel" x="830" y="648" text-anchor="middle" fill="#0f7070">User Input only</text><text class="sublabel" x="830" y="665" text-anchor="middle" fill="#0f7070">Changes every request</text><text class="badge" x="740" y="612" fill="#0f7070">OUTPUT</text></g>
-<g class="node" data-id="prompt-types" style="animation-delay:.9s">
-  <rect class="card-bg" x="28" y="510" width="250" height="250" rx="14" fill="#fff" stroke="#e2ddd6" stroke-width="1.5"/>
-  <text x="153" y="540" text-anchor="middle" font-family="DM Serif Display,serif" font-size="13" fill="#1a1612">Types de Prompt</text>
-  <circle cx="48" cy="562" r="4" fill="#b5193b"/><text x="58" y="566" font-family="Instrument Sans,sans-serif" font-size="10" fill="#b5193b" font-weight="600">Instructional</text><text x="150" y="566" font-family="DM Mono,monospace" font-size="7.5" fill="#8a857d">Prompt pédagogique</text>
-  <circle cx="48" cy="588" r="4" fill="#b5193b"/><text x="58" y="592" font-family="Instrument Sans,sans-serif" font-size="10" fill="#b5193b" font-weight="600">Reasoning</text><text x="142" y="592" font-family="DM Mono,monospace" font-size="7.5" fill="#8a857d">logical deduction</text>
-  <circle cx="48" cy="614" r="4" fill="#b5193b"/><text x="58" y="618" font-family="Instrument Sans,sans-serif" font-size="10" fill="#b5193b" font-weight="600">Induction</text><text x="137" y="618" font-family="DM Mono,monospace" font-size="7.5" fill="#8a857d">pattern recognition</text>
-  <circle cx="48" cy="640" r="4" fill="#b5193b"/><text x="58" y="644" font-family="Instrument Sans,sans-serif" font-size="10" fill="#b5193b" font-weight="600">Paraphrasing</text><text x="155" y="644" font-family="DM Mono,monospace" font-size="7.5" fill="#8a857d">reformulation</text>
-  <circle cx="48" cy="666" r="4" fill="#b5193b"/><text x="58" y="670" font-family="Instrument Sans,sans-serif" font-size="10" fill="#b5193b" font-weight="600">Chain-of-Thought</text><text x="170" y="670" font-family="DM Mono,monospace" font-size="7.5" fill="#8a857d">COT</text>
-  <rect x="38" y="690" width="220" height="60" rx="8" fill="#f7f4ef" stroke="#e2ddd6" stroke-width="1"/>
-  <text x="148" y="707" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#8a857d" letter-spacing=".08em">CONTEXT WINDOWS</text>
-  <text x="48" y="722" font-family="DM Mono,monospace" font-size="8" fill="#1a1612">GPT-3.5-turbo</text><text x="248" y="722" text-anchor="end" font-family="DM Mono,monospace" font-size="8" fill="#e8740c" font-weight="500">4 096</text>
-  <text x="48" y="736" font-family="DM Mono,monospace" font-size="8" fill="#1a1612">GPT-4-turbo</text><text x="248" y="736" text-anchor="end" font-family="DM Mono,monospace" font-size="8" fill="#e8740c" font-weight="500">128 000</text>
-  <text x="48" y="750" font-family="DM Mono,monospace" font-size="8" fill="#1a1612">Mixtral-8x7B</text><text x="248" y="750" text-anchor="end" font-family="DM Mono,monospace" font-size="8" fill="#e8740c" font-weight="500">128 000</text>
-</g>
-</svg>
-</div>
+
 
 <!-- NODE MODAL -->
 <div id="overlay">
@@ -2291,6 +2221,44 @@ function buildOptionsText() {
 // Charge les options sauvegardées pour le domaine actuel
 function loadSavedOptions() {
   updateOptionsForDomain('autre');
+}
+
+
+// 
+// PARTAGE DE PROMPT
+// 
+let currentPromptId = null; // ID du dernier prompt généré
+
+async function sharePrompt() {
+  if (!currentPromptId) {
+    showToast('❌ Générez d\'abord un prompt !');
+    return;
+  }
+
+  const btn = document.getElementById('share-btn');
+  btn.textContent = '⏳ ...';
+
+  try {
+    const res = await fetch(`${API}/my-prompts/${currentPromptId}/share`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${authToken}` }
+    });
+
+    if (res.status === 401) { logout(); openAuth('login'); return; }
+    const data = await res.json();
+
+    // Copie le lien dans le presse-papier
+    await navigator.clipboard.writeText(data.share_url);
+
+    btn.textContent = '✓ Lien copié !';
+    showToast('🔗 Lien de partage copié !');
+
+    setTimeout(() => { btn.textContent = '🔗 Partager'; }, 2500);
+
+  } catch(err) {
+    btn.textContent = '🔗 Partager';
+    showToast('❌ Erreur : ' + err.message);
+  }
 }
 
 </script>
