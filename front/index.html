@@ -1603,25 +1603,22 @@ async function generatePrompt() {
   }
 }
 
-function renderResults(data) {
-  // Met à jour les options selon le domaine détecté
-  updateOptionsForDomain(data.domain || 'autre');
-  document.getElementById('meta-intent').textContent     = data.intent || '';
-  document.getElementById('meta-domain').textContent     = data.domain ? '⬡ '+data.domain : '';
-  document.getElementById('meta-complexity').textContent = data.complexity ? '◎ '+data.complexity : '';
-  document.getElementById('res-role').textContent          = data.role || '';
-  document.getElementById('res-context').textContent       = data.context || '';
-  document.getElementById('res-task').textContent          = data.task || '';
-  document.getElementById('res-output-format').textContent = data.output_format || '';
-  document.getElementById('res-constraints').textContent   = data.constraints || '';
-  document.getElementById('res-full-prompt').textContent   = data.full_prompt || '';
-  currentPromptText = data.full_prompt || '';
-  const copyBtn = document.getElementById('copy-btn');
-  copyBtn.textContent = t('copy-btn'); copyBtn.classList.remove('copied');
-  document.getElementById('results-section').classList.add('show');
-  document.getElementById('results-section').scrollIntoView({behavior:'smooth',block:'start'});
-  updateIALaunchers(data.full_prompt);
-}
+  function renderResults(data) {
+    // Met à jour les options selon le domaine détecté
+    updateOptionsForDomain(data.domain || 'autre');
+    document.getElementById('meta-intent').textContent     = data.intent || '';
+    // Sections supprimées — on met à jour seulement ce qui existe
+    const safeSet = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+    safeSet('meta-domain',    data.domain ? '⬡ '+data.domain : '');
+    safeSet('meta-complexity',data.complexity ? '◎ '+data.complexity : '');
+    safeSet('res-full-prompt',data.full_prompt || '');
+    currentPromptText = data.full_prompt || '';
+    const copyBtn = document.getElementById('copy-btn');
+    copyBtn.textContent = t('copy-btn'); copyBtn.classList.remove('copied');
+    document.getElementById('results-section').classList.add('show');
+    document.getElementById('results-section').scrollIntoView({behavior:'smooth',block:'start'});
+    updateIALaunchers(data.full_prompt);
+  }
 
 function copyPrompt() {
   const promptEl = document.getElementById('res-full-prompt');
