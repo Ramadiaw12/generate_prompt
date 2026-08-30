@@ -1606,7 +1606,8 @@ async function generatePrompt() {
   function renderResults(data) {
     // Met à jour les options selon le domaine détecté
     updateOptionsForDomain(data.domain || 'autre');
-    document.getElementById('meta-intent').textContent     = data.intent || '';
+    const safeSet2 = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+    safeSet2('meta-intent', data.intent || '');
     // Sections supprimées — on met à jour seulement ce qui existe
     const safeSet = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
     safeSet('meta-domain',    data.domain ? '⬡ '+data.domain : '');
