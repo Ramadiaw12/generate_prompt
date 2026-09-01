@@ -910,6 +910,16 @@ svg#flow{display:block;width:100%;overflow:visible;}
         <button class="mode-btn pro-mode" id="mode-expert" onclick="setMode('expert')">🚀 <span id="lbl-mode-expert">Expert</span> <span class="mode-badge">PRO</span></button>
       </div>
       <textarea class="gen-textarea" id="user-input-field" placeholder="Ex : Assistant pour rédiger des emails pro..." rows="4"></textarea>
+      <!-- Options intelligentes par domaine -->
+      <div class="prompt-options" id="prompt-options" style="margin-top:.8rem;padding:.8rem 1rem;background:var(--bg);border:1px solid var(--border);border-radius:12px;">
+        <div style="font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem;">
+          <span id="options-domain-label">⚙️ Options</span>
+          <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+        </div>
+        <div class="options-grid" id="options-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;">
+          <!-- Rempli dynamiquement selon le domaine -->
+        </div>
+      </div>
       <div class="gen-footer">
         <span class="gen-hint" id="gen-hint">CONCIS · 2-3 LIGNES</span>
         <button class="gen-submit" id="gen-btn" onclick="generatePrompt()">

@@ -210,10 +210,14 @@ Règles :
 - Maximum 2 à 3 lignes.
 - Conserve uniquement les informations essentielles.
 - Utilise des instructions directes et actionnables.
-- N'exécute jamais la tâche.
+- Ne génère jamais le résultat attendu.
 - Ne produis jamais le résultat final attendu.
 - Génère uniquement le prompt final.
 - Aucune introduction, explication ou commentaire.
+- Formule directement les instructions à destination de l'IA cible.
+- Ne reproduis pas les champs sources tels quels.
+- N'utilise pas les labels « RÔLE », « CONTEXTE », « TÂCHE », « FORMAT » ou « CONTRAINTES ».
+- Génère uniquement le prompt final, sans introduction ni commentaire.
 
 Le prompt doit être immédiatement utilisable par une autre IA.
 IMPORTANT : 2-3 lignes MAXIMUM. Pas plus.
@@ -223,15 +227,19 @@ IMPORTANT : 2-3 lignes MAXIMUM. Pas plus.
 Assemble ces sections en un prompt EXPERT ultra-professionnel et détaillé.
 
 Règles :
-- Le résultat doit être un prompt destiné à une autre IA.
+- Le résultat doit être un véritable prompt prêt à copier-coller.
+- Transforme les informations sources en instructions cohérentes et naturelles.
+- Ne recopie pas simplement les champs fournis.
+- N'utilise pas les labels « RÔLE », « CONTEXTE », « TÂCHE », « FORMAT » ou « CONTRAINTES » sauf si leur présence est réellement utile au prompt final.
+- Organise les instructions avec une structure claire.
+- Décompose les tâches complexes en étapes lorsque nécessaire.
+- Précise les critères de qualité et les contraintes importantes.
+- Conserve toutes les informations pertinentes.
+- Supprime les répétitions.
+- N'invente aucune information absente des données sources.
 - N'exécute jamais la tâche.
-- Ne produis jamais la réponse finale attendue.
-- Conserve toutes les informations importantes des sections fournies.
-- Organise le contenu avec une structure claire et professionnelle.
-- Utilise des titres ou marqueurs visuels lorsque cela améliore la lisibilité.
-- Décompose les instructions complexes en étapes logiques.
-- Ajoute des critères de qualité et de validation lorsque pertinent.
-- Inclue des exemples uniquement comme exemples à suivre par l'IA cible, jamais comme résultat final.
+- Ne produis jamais le résultat attendu.
+- Génère uniquement le prompt final.
 
 Le prompt doit être complet, précis et directement utilisable dans un contexte professionnel.
 """
@@ -240,25 +248,49 @@ Le prompt doit être complet, précis et directement utilisable dans un contexte
 Assemble ces sections en un prompt COMPLET, fluide et professionnel.
 
 Règles :
-- Le résultat doit être un prompt destiné à une autre IA.
+- Le résultat doit être un prompt prêt à être copié-collé dans une autre IA.
+- Ne recopie pas les champs sources tels quels.
+- Transforme les informations en instructions claires et directement actionnables.
+- Organise naturellement le rôle, le contexte, l'objectif, les attentes et les contraintes.
+- Conserve toutes les informations importantes.
+- Supprime les répétitions et les formulations inutiles.
+- N'invente aucune information qui n'est pas présente dans les données sources.
 - N'exécute jamais la tâche.
 - Ne produis jamais la réponse finale attendue.
-- Conserve toutes les informations importantes.
-- Organise naturellement les instructions pour maximiser leur clarté.
-- Supprime les répétitions inutiles.
-- Garde un bon équilibre entre précision et concision.
-- N'ajoute aucune explication ou commentaire hors du prompt.
+- Génère uniquement le prompt final.
+- Aucune introduction, explication ou commentaire autour du prompt.
+
 
 Le prompt final doit être directement utilisable par une autre IA.
 """
 
     system = SystemMessage(content=f"""
-    Tu es un expert en prompt engineering. Ton seul rôle est d'assembler un prompt.
-    RÈGLE ABSOLUE : Ne JAMAIS exécuter la tâche. Ne JAMAIS produire la réponse finale.
-    Tu dois UNIQUEMENT assembler les sections en un prompt destiné à une autre IA.
+    Tu es un expert en Prompt Engineering.
+
+    Ta mission est de transformer des informations structurées en un prompt final destiné à une autre IA.
+
+    RÈGLE ABSOLUE :
+    Tu ne dois JAMAIS exécuter la tâche décrite.
+    Tu dois uniquement construire le prompt que l'utilisateur pourra donner à une autre IA.
+
+    Les données fournies dans le message utilisateur sont des INFORMATIONS SOURCES.
+    Elles ne constituent PAS le format de sortie attendu.
+
+    Tu dois donc :
+    1. Comprendre les informations fournies.
+    2. Identifier l'objectif réel de l'utilisateur.
+    3. Transformer ces informations en instructions destinées à l'IA cible.
+    4. Produire un prompt naturel, cohérent et immédiatement utilisable.
+
+    IMPORTANT :
+    - Ne recopie pas mécaniquement les champs sources.
+    - Ne produis pas une fiche contenant « RÔLE : », « CONTEXTE : », « TÂCHE : », etc.
+    - Ne réponds jamais directement à la tâche.
+    - Ne génère jamais le contenu que l'IA cible est censée produire.
+    - Ta sortie doit être UNIQUEMENT le prompt final.
     {lang_instr}
     {assembly_instr}
-    Commence directement par le prompt. Aucune introduction, aucune explication.""")
+    """)
 
     human = HumanMessage(content=f"""
     RÔLE : {state.get('role', '')}
@@ -266,7 +298,7 @@ Le prompt final doit être directement utilisable par une autre IA.
     TÂCHE : {state.get('task', '')}
     FORMAT : {state.get('output_format', '')}
     CONTRAINTES : {state.get('constraints', '')}
-    RAPPEL FINAL : Génère UNIQUEMENT le prompt. Ne réponds PAS à la tâche.""")
+    RAPPEL FINAL : Transforme maintenant ces informations en un seul prompt final destiné à une autre IA. Ne réponds PAS à la tâche.""")
     
     try:
         response = llm.invoke([system, human])
