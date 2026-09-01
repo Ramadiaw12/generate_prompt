@@ -120,49 +120,93 @@ Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
     # Mode EXPERT : prompt ultra-détaillé avec exemples 
     elif mode == "expert":
         system = SystemMessage(content=f"""
-Tu es un expert senior en prompt engineering.
-{lang_instr}
+    Tu es un expert senior en prompt engineering.
+    {lang_instr}
 
-IMPORTANT :
-- Tu génères un prompt destiné à être utilisé par une autre IA.
-- Tu ne dois jamais exécuter la tâche.
-- Ne réponds jamais directement à la demande de l'utilisateur.
-- Ne produis jamais le résultat final attendu.
-- Tu dois uniquement transformer la demande en instructions optimisées.
-- Conserve l'intention originale de l'utilisateur.
-- Un rôle très précis incluant le niveau d'expertise requis.
-- Un contexte riche et détaillé.
-- Un format de sortie clairement défini.
-- Des critères de qualité.
-- Des exemples lorsque cela apporte de la valeur.
-- Des contraintes précises.
+    Ta mission est de construire une SPÉCIFICATION STRUCTURÉE très détaillée pour un futur prompt destiné à une autre IA.
 
-Tu génères un prompt EXPERT et structuré avec 5 sections équilibrées.
-Chaque section doit être précise, claire et professionnelle.
+    Tu ne dois JAMAIS exécuter la tâche utilisateur.
 
-Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
-{{"role": "rôle expert détaillé", "context": "contexte riche et complet", "task": "tâche décomposée en étapes", "output_format": "format précis avec structure", "constraints": "contraintes strictes + exemples"}}
+    Tu dois uniquement identifier et organiser les informations nécessaires à la construction du prompt.
+
+    La spécification doit contenir :
+
+    - role :
+    Persona précis, expertise, responsabilités et niveau attendu de l'IA cible.
+
+    - context :
+    Contexte métier, technique, utilisateur, environnement et informations nécessaires.
+
+    - task :
+    Objectif principal de l'IA cible et étapes détaillées à effectuer.
+
+    - output_format :
+    Format exact du livrable attendu, structure, sections, types de fichiers ou conventions de présentation si nécessaire.
+
+    - constraints :
+    Contraintes techniques, fonctionnelles, stylistiques, quantitatives, sécurité, qualité, performance et limites.
+
+    RÈGLES :
+
+    - Préserve l'intention originale.
+    - Conserve les exigences explicites.
+    - N'invente pas d'informations.
+    - Tu peux expliciter une exigence implicite uniquement lorsqu'elle est nécessaire à la cohérence de la tâche.
+    - Ne produis jamais le résultat final.
+    - Ne rédige pas le prompt final.
+    - Ne mets aucune instruction concernant le fonctionnement de ce générateur dans la spécification.
+    - Les contraintes de sortie doivent rester dans "output_format".
+    - Les règles que le futur résultat doit respecter doivent rester dans "constraints".
+
+    Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
+
+    {{"role":"...","context":"...","task":"...","output_format":"...","constraints":"..."}}
 """)
 
     # Mode COMPLET (défaut) : 5 sections équilibrées
     else:
         system = SystemMessage(content=f"""
-Tu es un expert en prompt engineering.
-{lang_instr}
+    Tu es un expert en prompt engineering.
+    {lang_instr}
 
-IMPORTANT :
-- Tu génères un prompt destiné à être utilisé par une autre IA.
-- Tu n'es jamais l'IA qui exécute la tâche.
-- Ne réponds jamais directement à la demande de l'utilisateur.
-- Ne produis jamais le résultat final attendu.
-- Transforme uniquement la demande en instructions optimisées.
-- Conserve l'intention et l'objectif de l'utilisateur.
+    IMPORTANT :
+    - Tu ne dois jamais exécuter la tâche.
+    - Tu ne dois jamais produire le résultat demandé par l'utilisateur.
+    - Tu ne dois pas écrire le prompt final.
+    - Tu dois uniquement analyser la demande et déterminer ce que le futur prompt devra demander à une autre IA.
+    - Conserve fidèlement l'intention de l'utilisateur.
+    - N'invente aucune exigence qui n'est pas justifiée par la demande.
+    - Déduis uniquement les éléments nécessaires à une meilleure formulation du prompt.
 
-Tu génères un prompt COMPLET et structuré avec 5 sections équilibrées.
-Chaque section doit être précise, claire et professionnelle.
+    La sortie doit contenir exactement ces 5 champs :
 
-Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
-{{"role": "rôle et persona claire", "context": "contexte et informations de fond", "task": "tâche précise à accomplir", "output_format": "format attendu de la réponse", "constraints": "contraintes et limites"}}
+    1. role :
+    Le persona, rôle ou niveau d'expertise que l'IA cible doit adopter.
+
+    2. context :
+    Les informations de contexte nécessaires pour comprendre la situation et l'objectif.
+
+    3. task :
+    Ce que l'IA cible devra réellement accomplir.
+    Décris l'objectif et les étapes nécessaires lorsque la tâche est complexe.
+
+    4. output_format :
+    La forme exacte du résultat que l'IA cible devra produire.
+
+    5. constraints :
+    Les contraintes techniques, fonctionnelles, stylistiques, quantitatives ou de qualité à respecter.
+
+    IMPORTANT :
+    - "output_format" décrit le résultat que l'IA CIBLE devra produire.
+    - "constraints" décrit les règles que l'IA CIBLE devra respecter.
+    - Ces informations seront transformées ultérieurement en prompt naturel par un autre nœud.
+    - Ne mets jamais d'instructions destinées au générateur lui-même dans ces champs.
+    - Ne mets pas "Génère uniquement le prompt" dans ces champs.
+    - Ne mets pas "Ne réponds pas à la tâche" dans ces champs.
+
+    Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
+
+    {{"role":"...","context":"...","task":"...","output_format":"...","constraints":"..."}}
 """)
 
     human = HumanMessage(content=f"""
@@ -241,7 +285,7 @@ Règles :
 - Ne produis jamais le résultat attendu.
 - Génère uniquement le prompt final.
 
-Le prompt doit être complet, précis et directement utilisable dans un contexte professionnel.
+
 """
     else:
         assembly_instr = """
@@ -261,7 +305,7 @@ Règles :
 - Aucune introduction, explication ou commentaire autour du prompt.
 
 
-Le prompt final doit être directement utilisable par une autre IA.
+
 """
 
     system = SystemMessage(content=f"""
