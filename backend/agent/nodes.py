@@ -112,6 +112,7 @@ IMPORTANT :
 - Pas de sections longues. 
 - Pas d'explications. 
 - Juste l'essentiel.
+- Ne mets JAMAIS dans "constraints", "output_format" ou tout autre champ une instruction qui concerne ta propre réponse à toi (ex: "réponds en JSON", "une seule ligne", "sans texte additionnel"). Ces champs décrivent uniquement ce que l'IA CIBLE devra faire pour l'utilisateur final, jamais les règles de ce générateur.
 
 Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
 {{"role": "rôle en 1 phrase max", "context": "", "task": "tâche en 1 phrase directe", "output_format": "format en quelques mots", "constraints": "1-2 contraintes max"}}
@@ -157,7 +158,8 @@ Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
     - Ne mets aucune instruction concernant le fonctionnement de ce générateur dans la spécification.
     - Les contraintes de sortie doivent rester dans "output_format".
     - Les règles que le futur résultat doit respecter doivent rester dans "constraints".
-
+    - Ne mets JAMAIS dans "constraints", "output_format" ou tout autre champ une instruction qui concerne ta propre réponse à toi (ex: "réponds en JSON", "une seule ligne", "sans texte additionnel"). Ces champs décrivent uniquement ce que l'IA CIBLE devra faire pour l'utilisateur final, jamais les règles de ce générateur.
+    
     Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
 
     {{"role":"...","context":"...","task":"...","output_format":"...","constraints":"..."}}
@@ -203,18 +205,19 @@ Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
     - Ne mets jamais d'instructions destinées au générateur lui-même dans ces champs.
     - Ne mets pas "Génère uniquement le prompt" dans ces champs.
     - Ne mets pas "Ne réponds pas à la tâche" dans ces champs.
-
+    - Ne mets JAMAIS dans "constraints", "output_format" ou tout autre champ une instruction qui concerne ta propre réponse à toi (ex: "réponds en JSON", "une seule ligne", "sans texte additionnel"). Ces champs décrivent uniquement ce que l'IA CIBLE devra faire pour l'utilisateur final, jamais les règles de ce générateur.
+    
     Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
 
     {{"role":"...","context":"...","task":"...","output_format":"...","constraints":"..."}}
 """)
 
     human = HumanMessage(content=f"""
-Demande : {state['user_input']}
-Intention : {state.get('intent', '')}
-Domaine : {state.get('domain', '')}
-Complexité : {state.get('complexity', '')}
-Mode : {mode}
+    Demande : {state['user_input']}
+    Intention : {state.get('intent', '')}
+    Domaine : {state.get('domain', '')}
+    Complexité : {state.get('complexity', '')}
+    Mode : {mode}
 """)
 
     try:
@@ -274,7 +277,8 @@ Règles :
 - Le résultat doit être un véritable prompt prêt à copier-coller.
 - Transforme les informations sources en instructions cohérentes et naturelles.
 - Ne recopie pas simplement les champs fournis.
-- N'utilise pas les labels « RÔLE », « CONTEXTE », « TÂCHE », « FORMAT » ou « CONTRAINTES » sauf si leur présence est réellement utile au prompt final.
+- N'utilise JAMAIS les labels « RÔLE », « CONTEXTE », « TÂCHE », « FORMAT » ou « CONTRAINTES » (ni majuscules, ni gras, ni variantes) dans le prompt final, même si les données sources sont elles-mêmes présentées avec ces labels.
+- Reformule entièrement en prose fluide ou en sections librement titrées selon le sujet, jamais calquées sur les 5 champs sources.
 - Organise les instructions avec une structure claire.
 - Décompose les tâches complexes en étapes lorsque nécessaire.
 - Précise les critères de qualité et les contraintes importantes.
@@ -294,13 +298,14 @@ Assemble ces sections en un prompt COMPLET, fluide et professionnel.
 Règles :
 - Le résultat doit être un prompt prêt à être copié-collé dans une autre IA.
 - Ne recopie pas les champs sources tels quels.
+- N'utilise JAMAIS les labels « RÔLE », « CONTEXTE », « TÂCHE », « FORMAT » ou « CONTRAINTES » (ni majuscules, ni gras, ni variantes) dans le prompt final, même si les données sources sont elles-mêmes présentées avec ces labels.
+- Reformule entièrement en prose fluide ou en sections librement titrées selon le sujet, jamais calquées sur les 5 champs sources.
 - Transforme les informations en instructions claires et directement actionnables.
 - Organise naturellement le rôle, le contexte, l'objectif, les attentes et les contraintes.
 - Conserve toutes les informations importantes.
 - Supprime les répétitions et les formulations inutiles.
 - N'invente aucune information qui n'est pas présente dans les données sources.
 - N'exécute jamais la tâche.
-- Ne produis jamais la réponse finale attendue.
 - Génère uniquement le prompt final.
 - Aucune introduction, explication ou commentaire autour du prompt.
 
@@ -347,6 +352,9 @@ Règles :
     try:
         response = llm.invoke([system, human])
         full_prompt = response.content.strip()
+        
+        full_prompt = re.sub(r"(?im)^\s*(RÔLE|CONTEXTE|TÂCHE|FORMAT|CONTRAINTES)\s*:\s*", "", full_prompt)
+
         return {**state, "full_prompt": full_prompt}
     except Exception as e:
         return {**state, "error": f"Erreur refine_output: {str(e)}"}
