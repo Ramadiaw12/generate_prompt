@@ -94,7 +94,7 @@ def create_tables():
     vos données ne sont jamais effacées.
     """
     Base.metadata.create_all(bind=engine)
-    print("✅ Tables PostgreSQL créées / vérifiées.")
+    print("Tables PostgreSQL créées / vérifiées.")
 
 # Dépendance FastAPI — session par requête 
 

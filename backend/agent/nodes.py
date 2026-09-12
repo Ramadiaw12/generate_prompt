@@ -18,7 +18,7 @@ from agent.state import AgentState
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
     api_key=os.getenv("GROQ_API_KEY"),
-    temperature=0.4,
+    temperature=0.2,
 )
 
 # Langue   instructions 
