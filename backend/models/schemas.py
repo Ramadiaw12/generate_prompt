@@ -4,7 +4,7 @@
 # Auteur  : DIAWANE Ramatoulaye
 # =============================================================================
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 from db.database import Base
@@ -92,6 +92,11 @@ class PromptHistory(Base):
     output_format = Column(Text, nullable=True, default="")
     constraints  = Column(Text, nullable=True, default="")
     full_prompt  = Column(Text, nullable=True, default="")
+    is_favorite = Column(Boolean, default=False)
+    tags = Column(Text, default="")
+    collection = Column(String(100), default="général")
+    share_token = Column(String(32), nullable=True)
+    is_shared = Column(Boolean, default=False)
 
     created_at = Column(
         DateTime,

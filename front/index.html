@@ -841,6 +841,39 @@ svg#flow{display:block;width:100%;overflow:visible;}
 [data-theme="dark"] .move-dropdown { background: #1a1814; border-color: #2a2620; }
 [data-theme="dark"] .move-option:hover { background: #2a1f10; }
 [data-theme="dark"] .new-folder-btn { border-color: #2a2620; color: var(--muted); }
+
+/* ── Prompt Coach ── */
+.coach-box { margin-top: 1rem; }
+.coach-btn { font-family:'Instrument Sans',sans-serif; font-size:.78rem; font-weight:600; padding:.5em 1.1em; border-radius:100px; border:1.5px solid rgba(232,116,12,.5); background:rgba(232,116,12,.12); color:#ffb066; cursor:pointer; transition:all .2s; }
+.coach-btn:hover { background:rgba(232,116,12,.25); color:#fff; }
+.coach-btn:disabled { opacity:.6; cursor:wait; }
+.coach-result { margin-top:.9rem; padding:1rem 1.1rem; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:rgba(255,255,255,.85); }
+.coach-head { display:flex; align-items:center; gap:1.2rem; margin-bottom:.9rem; }
+.coach-score { font-family:'DM Serif Display',serif; font-size:2.2rem; color:#e8740c; line-height:1; }
+.coach-score small { display:block; margin-top:.3rem; font-family:'DM Mono',monospace; font-size:.58rem; color:rgba(255,255,255,.4); letter-spacing:.08em; }
+.coach-bars { flex:1; display:grid; gap:.35rem; }
+.coach-bar { display:grid; grid-template-columns:90px 1fr 28px; align-items:center; gap:.5rem; font-family:'DM Mono',monospace; font-size:.62rem; color:rgba(255,255,255,.55); }
+.coach-bar-track { height:5px; border-radius:100px; background:rgba(255,255,255,.1); overflow:hidden; }
+.coach-bar-fill { height:100%; background:#e8740c; border-radius:100px; transition:width .5s; }
+.coach-item { padding:.7rem 0; border-top:1px solid rgba(255,255,255,.08); font-size:.8rem; line-height:1.55; }
+.coach-item .before { color:rgba(255,255,255,.45); text-decoration:line-through; }
+.coach-item .after { color:#9fd6b8; }
+.coach-item .why { margin-top:.2rem; color:rgba(255,255,255,.7); font-style:italic; }
+.coach-error { color:#f0a8b8; font-family:'DM Mono',monospace; font-size:.72rem; }
+@media (max-width:600px) { .coach-head { flex-direction:column; align-items:flex-start; } .coach-bar { grid-template-columns:80px 1fr 26px; } }
+
+/* ── Modèle cible ── */
+.target-row { display:flex; align-items:center; gap:.6rem; margin-bottom:.8rem; flex-wrap:wrap; }
+.target-row label { font-family:'DM Mono',monospace; font-size:.65rem; letter-spacing:.08em; color:var(--muted); }
+.target-select { font-family:'Instrument Sans',sans-serif; font-size:.8rem; color:var(--ink); background:var(--bg); border:1.5px solid var(--border); border-radius:100px; padding:.4em 1em; outline:none; cursor:pointer; transition:border-color .18s; }
+.target-select:focus { border-color:var(--amber); }
+[data-theme="dark"] .target-select { background:#111010; color:#f0ece4; border-color:#2a2620; }
+
+/* ── Étoile favori ── */
+.action-btn.fav { color: var(--muted) !important; font-size: .95rem !important; line-height: 1; }
+.action-btn.fav:hover { color: #c2570a !important; }
+.action-btn.fav.active { color: #c2570a !important; background: #ffe3c2 !important; }
+[data-theme="dark"] .action-btn.fav.active { color: #ff8a1f !important; background: #2a1f10 !important; }
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -910,6 +943,16 @@ svg#flow{display:block;width:100%;overflow:visible;}
         <button class="mode-btn pro-mode" id="mode-expert" onclick="setMode('expert')">🚀 <span id="lbl-mode-expert">Expert</span> <span class="mode-badge">PRO</span></button>
       </div>
       
+      <div class="target-row">
+        <label for="target-model">🎯 Pour quelle IA ?</label>
+        <select class="target-select" id="target-model" onchange="saveTarget()">
+          <option value="">Auto (toutes)</option>
+          <option value="chatgpt">ChatGPT</option>
+          <option value="claude">Claude</option>
+          <option value="gemini">Gemini</option>
+          <option value="deepseek">DeepSeek</option>
+        </select>
+      </div>
       <textarea class="gen-textarea" id="user-input-field" placeholder="Ex : Assistant pour rédiger des emails pro..." rows="4"></textarea>
       <div class="gen-footer">
         <span class="gen-hint" id="gen-hint">CONCIS · 2-3 LIGNES</span>
@@ -935,6 +978,11 @@ svg#flow{display:block;width:100%;overflow:visible;}
       </div>
     </div>
     <div class="final-prompt-text" id="res-full-prompt"></div>
+
+    <div class="coach-box" id="coach-box">
+      <button class="coach-btn" id="coach-btn" onclick="explainPrompt()">🧠 Pourquoi ce prompt est meilleur ?</button>
+      <div class="coach-result" id="coach-result" style="display:none"></div>
+    </div>
 
     <div class="ia-launchers">
       <div class="ia-launchers-title" id="lbl-ia-title">Ouvrir directement dans</div>
@@ -1085,7 +1133,7 @@ function toggleTheme() {
 // 
 // CONFIG
 // 
-const API = 'https://promptcraft.today';
+const API = 'http://localhost:8000';
 // const API = 'http://localhost:8000';
 
 // 
@@ -1501,7 +1549,7 @@ function renderHistoryList(prompts) {
 
     const favBtn = document.createElement('button');
     favBtn.className = 'action-btn fav' + (p.is_favorite ? ' active' : '');
-    favBtn.textContent = p.is_favorite ? '⭐' : '☆';
+    favBtn.textContent = p.is_favorite ? '★' : '☆';
     favBtn.title = 'Ajouter aux favoris';
     favBtn.onclick = (e) => { e.stopPropagation(); toggleFavorite(p.id, favBtn); };
 
@@ -1591,7 +1639,7 @@ async function generatePrompt() {
     const res = await fetch(`${API}/generate-prompt`, {
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
-      body: JSON.stringify({user_input:input, mode:selectedMode, lang:currentLang})
+      body: JSON.stringify({user_input:input, mode:selectedMode, lang: currentLang, target: getTarget()})
     });
     if (res.status === 401) { logout(); openAuth('login'); throw new Error('Session expirée.'); }
     const data = await res.json();
@@ -1982,7 +2030,7 @@ async function toggleFavorite(promptId, btn) {
     });
     if (res.ok) {
       btn.classList.toggle('active', !isFav);
-      btn.textContent = isFav ? '☆' : '⭐';
+      btn.textContent = isFav ? '☆' : '★';
       const p = allPrompts.find(x => x.id === promptId);
       if (p) p.is_favorite = !isFav;
     }
@@ -2259,6 +2307,124 @@ async function sharePrompt() {
     showToast('❌ Erreur : ' + err.message);
   }
 }
+
+
+// ═══════════════════════════════════════════════
+// PROMPT COACH
+// ═══════════════════════════════════════════════
+const COACH_LABELS = {
+  fr: { btn:'🧠 Pourquoi ce prompt est meilleur ?', loading:'Analyse…', score:'score indicatif', clarte:'Clarté', contexte:'Contexte', contraintes:'Contraintes', format:'Format', before:'Avant', after:'Après', empty:'Saisissez votre idée ci-dessus pour comparer.', error:'Analyse impossible, réessayez.' },
+  en: { btn:'🧠 Why is this prompt better?', loading:'Analyzing…', score:'indicative score', clarte:'Clarity', contexte:'Context', contraintes:'Constraints', format:'Format', before:'Before', after:'After', empty:'Enter your idea above to compare.', error:'Analysis failed, please retry.' },
+  ar: { btn:'🧠 لماذا هذا البرومبت أفضل؟', loading:'جارٍ التحليل…', score:'تقدير تقريبي', clarte:'الوضوح', contexte:'السياق', contraintes:'القيود', format:'الصيغة', before:'قبل', after:'بعد', empty:'اكتب فكرتك أعلاه للمقارنة.', error:'تعذر التحليل، أعد المحاولة.' }
+};
+
+function coachT(key) {
+  return (COACH_LABELS[currentLang] || COACH_LABELS.fr)[key];
+}
+
+// Crée un élément avec du texte sûr (textContent, jamais innerHTML)
+function coachEl(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function resetCoach() {
+  const box = document.getElementById('coach-result');
+  if (box) { box.style.display = 'none'; box.replaceChildren(); }
+}
+
+function renderCoach(box, data) {
+  box.replaceChildren();
+
+  // En-tête : score + 4 barres
+  const head = coachEl('div', 'coach-head');
+  const score = coachEl('div', 'coach-score', String(data.score));
+  score.appendChild(coachEl('small', '', coachT('score')));
+  head.appendChild(score);
+
+  const bars = coachEl('div', 'coach-bars');
+  ['clarte', 'contexte', 'contraintes', 'format'].forEach(key => {
+    const value = (data.criteria && data.criteria[key]) || 0;
+    const row = coachEl('div', 'coach-bar');
+    row.appendChild(coachEl('span', '', coachT(key)));
+    const track = coachEl('div', 'coach-bar-track');
+    const fill = coachEl('div', 'coach-bar-fill');
+    fill.style.width = value + '%';
+    track.appendChild(fill);
+    row.appendChild(track);
+    row.appendChild(coachEl('span', '', String(value)));
+    bars.appendChild(row);
+  });
+  head.appendChild(bars);
+  box.appendChild(head);
+
+  // Les 3 améliorations : avant → après, pourquoi
+  (data.improvements || []).forEach(item => {
+    const block = coachEl('div', 'coach-item');
+    const before = coachEl('div', '');
+    before.appendChild(coachEl('strong', '', coachT('before') + ' : '));
+    before.appendChild(coachEl('span', 'before', item.avant));
+    const after = coachEl('div', '');
+    after.appendChild(coachEl('strong', '', coachT('after') + ' : '));
+    after.appendChild(coachEl('span', 'after', item.apres));
+    block.appendChild(before);
+    block.appendChild(after);
+    block.appendChild(coachEl('div', 'why', item.pourquoi));
+    box.appendChild(block);
+  });
+}
+
+async function explainPrompt() {
+  const btn = document.getElementById('coach-btn');
+  const box = document.getElementById('coach-result');
+  const idea = document.getElementById('user-input-field').value.trim();
+  const promptText = document.getElementById('res-full-prompt').textContent.trim();
+
+  box.style.display = 'block';
+  box.replaceChildren();
+  if (!idea || !promptText) {
+    box.appendChild(coachEl('div', 'coach-error', coachT('empty')));
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = coachT('loading');
+  try {
+    const res = await fetch(`${API}/explain-prompt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+      body: JSON.stringify({ user_input: idea, full_prompt: promptText, lang: currentLang })
+    });
+    if (res.status === 401) { logout(); openAuth('login'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || coachT('error'));
+    renderCoach(box, data);
+  } catch (err) {
+    box.replaceChildren(coachEl('div', 'coach-error', err.message || coachT('error')));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = coachT('btn');
+  }
+}
+
+
+// ═══════════════════════════════════════════════
+// MODÈLE CIBLE
+// ═══════════════════════════════════════════════
+function getTarget() {
+  const el = document.getElementById('target-model');
+  return el ? el.value : '';
+}
+function saveTarget() {
+  localStorage.setItem('pc_target', getTarget());
+}
+function loadTarget() {
+  const el = document.getElementById('target-model');
+  if (el) el.value = localStorage.getItem('pc_target') || '';
+}
+loadTarget();
 
 </script>
 

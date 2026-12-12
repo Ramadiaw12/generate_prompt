@@ -81,6 +81,7 @@ class PromptRequest(BaseModel):
     user_input: str
     mode: Optional[str] = "complet"   # concis | complet | expert
     lang: Optional[str] = "fr"        # fr | en | ar
+    target:  Optional[str] = ""        # chatgpt | claude | gemini | deepseek
 
 class PromptResponse(BaseModel):
     """Résultat de la génération."""
@@ -154,7 +155,8 @@ async def generate_prompt(
         "output_format": "", "constraints": "",
         "full_prompt": "", "error": "",
         "mode": body.mode or "complet",   # concis | complet | expert
-        "lang": body.lang or "fr",        # fr | en | ar
+        "lang": body.lang or "fr",
+        "target": body.target or "",        # fr | en | ar
         # Champs optimisation (vides pour ce pipeline)
         "prompt_to_optimize": None,
         "score_before": None, "score_after": None,
@@ -417,6 +419,33 @@ async def get_collections(
         col = getattr(p, "collection", "général") or "général"
         collections[col] = collections.get(col, 0) + 1
     return {"collections": collections}
+
+
+# ══════════════════════════════════════════════════════
+# PROMPT COACH — explique pourquoi le prompt est meilleur
+# ══════════════════════════════════════════════════════
+from agent.coach import explain_prompt
+
+class ExplainRequest(BaseModel):
+    user_input:  str
+    full_prompt: str
+    lang: Optional[str] = "fr"
+
+@app.post("/explain-prompt")
+@limiter.limit("10/minute")
+def explain_prompt_route(
+    request: Request,
+    body: ExplainRequest,
+    current_user: User = Depends(get_current_user),
+):
+    if not body.user_input.strip() or not body.full_prompt.strip():
+        raise HTTPException(status_code=422, detail="Idée ou prompt manquant.")
+    if len(body.user_input) > 2000 or len(body.full_prompt) > 8000:
+        raise HTTPException(status_code=422, detail="Texte trop long.")
+    try:
+        return explain_prompt(body.user_input, body.full_prompt, body.lang or "fr")
+    except Exception:
+        raise HTTPException(status_code=502, detail="Analyse impossible, réessayez.")
 
 # Route : Infos plan utilisateur 
 

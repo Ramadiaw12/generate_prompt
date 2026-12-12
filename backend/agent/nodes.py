@@ -240,6 +240,29 @@ Retourne UNIQUEMENT un JSON valide sur UNE SEULE LIGNE :
 # NODE 3 : refine_output
 # Assemble le prompt final selon le mode et la langue
 # =============================================================================
+# =============================================================================
+# STYLE PAR MODÈLE CIBLE (heuristiques courantes, à valider par des tests)
+# La clé vient du front mais n'est utilisée QUE comme clé de dictionnaire :
+# une valeur inconnue donne "" (mode Auto). Aucun texte libre n'entre ici.
+# =============================================================================
+TARGET_STYLES = {
+    "chatgpt": "Commence par un rôle clair en une phrase, puis donne des étapes numérotées si la tâche en comporte, puis le format de sortie attendu. Style direct et impératif.",
+    "claude": "Sépare les parties du prompt avec des balises XML simples (par exemple <contexte>, <tache>, <format>, <contraintes>). Place le contexte avant la tâche.",
+    "gemini": "Sois très explicite sur le format de sortie et, quand c'est pertinent, ajoute un court exemple du format attendu (sans exécuter la tâche). Phrases claires et complètes.",
+    "deepseek": "Reste direct et concis : un objectif clair, les contraintes essentielles, le format de sortie. N'impose pas de méthode de raisonnement détaillée, les modèles de raisonnement le font déjà.",
+}
+
+def get_target_instruction(target) -> str:
+    style = TARGET_STYLES.get((target or "").strip().lower())
+    if not style:
+        return ""
+    return (
+        "\n\nMODÈLE CIBLE : adapte le style du prompt final à cette IA. "
+        + style
+        + " Respecte toujours la longueur imposée par le mode choisi."
+    )
+
+
 def refine_output(state: AgentState) -> AgentState:
     if state.get("error"):
         return state
@@ -247,6 +270,7 @@ def refine_output(state: AgentState) -> AgentState:
     mode = state.get("mode", "complet")
     lang = state.get("lang", "fr")
     lang_instr = get_lang_instruction(lang)
+    lang_instr += get_target_instruction(state.get("target"))
 
     # Instructions d'assemblage selon le mode
     if mode == "concis":
@@ -360,9 +384,7 @@ Règles :
         return {**state, "error": f"Erreur refine_output: {str(e)}"}
 
 
-# =============================================================================
 # NODE 4 : optimize_prompt (PRO)
-# =============================================================================
 def optimize_prompt(state: AgentState) -> AgentState:
     if state.get("error"):
         return state
