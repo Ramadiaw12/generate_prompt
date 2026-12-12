@@ -64,6 +64,7 @@ app.add_middleware(
         "https://www.getpromptcraft.org",
         "https://promptcraft.today",
         "https://prompt-craft26.netlify.app",
+        "http://localhost:5173",
     ],
     allow_methods=["*"],
     allow_headers=["*"],
