@@ -953,7 +953,7 @@ svg#flow{display:block;width:100%;overflow:visible;}
           <option value="deepseek">DeepSeek</option>
         </select>
       </div>
-      <textarea class="gen-textarea" id="user-input-field" placeholder="Ex : Assistant pour rédiger des emails pro..." rows="4"></textarea>
+      <textarea class="gen-textarea" maxlength="2000" id="user-input-field" placeholder="Ex : Assistant pour rédiger des emails pro..." rows="4"></textarea>
       <div class="gen-footer">
         <span class="gen-hint" id="gen-hint">CONCIS · 2-3 LIGNES</span>
         <button class="gen-submit" id="gen-btn" onclick="generatePrompt()">
@@ -1861,14 +1861,15 @@ document.getElementById('overlay').addEventListener('click', e => { if(e.target=
 // GOOGLE TOKEN + INIT
 // 
 function readGoogleToken() {
-  const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const params = hashParams.get('token') ? hashParams : new URLSearchParams(window.location.search);
   const token = params.get('token');
   const email = params.get('email');
   if (token && email) {
     authToken = token; userEmail = email;
     localStorage.setItem('auth_token', token);
     localStorage.setItem('user_email', email);
-    window.history.replaceState({}, document.title, '/');
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 }
 

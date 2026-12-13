@@ -10,6 +10,7 @@
 
 import os
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlencode
 from typing import Optional
 
 from dotenv import load_dotenv
@@ -302,5 +303,5 @@ async def google_callback(request: Request, db: Session = Depends(get_db)):
 
     # Redirige vers le frontend avec le token dans l'URL
     # Le frontend va lire ce token et le stocker dans localStorage
-    frontend_url = f"{FRONTEND_URL}?token={jwt_token}&email={email}&name={name}"
+    frontend_url = f"{FRONTEND_URL.rstrip('/')}/#" + urlencode({"token": jwt_token, "email": email or "", "name": name or ""})
     return RedirectResponse(url=frontend_url)

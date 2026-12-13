@@ -1,3 +1,4 @@
+import logging
 # =============================================================================
 # Fichier : backend/main.py
 # Rôle    : Point d'entrée FastAPI
@@ -15,6 +16,7 @@ from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel
+from pydantic import Field
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
@@ -79,7 +81,7 @@ app.include_router(auth_router)
 
 class PromptRequest(BaseModel):
     """Données pour générer un prompt."""
-    user_input: str
+    user_input: str = Field(..., max_length=2000)
     mode: Optional[str] = "complet"   # concis | complet | expert
     lang: Optional[str] = "fr"        # fr | en | ar
     target:  Optional[str] = ""        # chatgpt | claude | gemini | deepseek
@@ -94,7 +96,7 @@ class PromptResponse(BaseModel):
     task: str
     output_format: str
     constraints: str
-    full_prompt: str
+    full_prompt: str = Field(..., max_length=8000)
 
 class OptimizeRequest(BaseModel):
     """
@@ -168,7 +170,8 @@ async def generate_prompt(
     try:
         final_state = graph.invoke(initial_state)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erreur agent : {str(e)}")
+        logging.getLogger("promptcraft").exception("Erreur agent")
+        raise HTTPException(status_code=500, detail="Erreur interne, veuillez réessayer.")
 
     if final_state.get("error"):
         raise HTTPException(status_code=500, detail=final_state["error"])
@@ -260,7 +263,8 @@ async def optimize_prompt_route(
     try:
         result_state = optimize_prompt(initial_state)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erreur optimisation : {str(e)}")
+        logging.getLogger("promptcraft").exception("Erreur optimisation")
+        raise HTTPException(status_code=500, detail="Erreur interne, veuillez réessayer.")
 
     if result_state.get("error"):
         raise HTTPException(status_code=500, detail=result_state["error"])
@@ -317,7 +321,7 @@ async def my_prompts(
 import httpx
 
 class GeminiRequest(BaseModel):
-    prompt: str
+    prompt: str = Field(..., max_length=8000)
 
 @app.post("/ask-gemini")
 @limiter.limit("10/minute")
@@ -347,7 +351,8 @@ async def ask_gemini(
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             return {"response": text}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erreur Gemini : {str(e)}")
+        logging.getLogger("promptcraft").exception("Erreur Gemini")
+        raise HTTPException(status_code=500, detail="Erreur interne, veuillez réessayer.")
 
 
 # 
@@ -428,8 +433,8 @@ async def get_collections(
 from agent.coach import explain_prompt
 
 class ExplainRequest(BaseModel):
-    user_input:  str
-    full_prompt: str
+    user_input: str = Field(..., max_length=2000)
+    full_prompt: str = Field(..., max_length=8000)
     lang: Optional[str] = "fr"
 
 @app.post("/explain-prompt")
