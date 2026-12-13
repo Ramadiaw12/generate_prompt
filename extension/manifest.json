@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "PromptCraft — Améliorer mon prompt",
+  "version": "0.1.0",
+  "description": "Améliore le prompt écrit dans ChatGPT ou Claude avec votre compte PromptCraft.",
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": ["https://promptcraft.today/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*", "https://claude.ai/*"],
+      "js": ["content-ai.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://prompt-craft26.netlify.app/*"],
+      "js": ["content-site.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

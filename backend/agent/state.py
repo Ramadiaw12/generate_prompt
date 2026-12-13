@@ -16,6 +16,7 @@ class AgentState(TypedDict):
     mode:          Optional[str]   # concis | complet | expert
     lang:          Optional[str]   # fr | en | ar
     target:        Optional[str]   # ChatGPT | Claude | Gemini | DeepSeek
+    profile:       Optional[str]   # profil personnalisé (JSON)
     # Optimisation PRO
     prompt_to_optimize: Optional[str]
     score_before:       Optional[int]

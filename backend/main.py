@@ -159,7 +159,8 @@ async def generate_prompt(
         "full_prompt": "", "error": "",
         "mode": body.mode or "complet",   # concis | complet | expert
         "lang": body.lang or "fr",
-        "target": body.target or "",        # fr | en | ar
+        "target": body.target or "",
+        "profile": getattr(current_user, "profile", "") or "",        # fr | en | ar
         # Champs optimisation (vides pour ce pipeline)
         "prompt_to_optimize": None,
         "score_before": None, "score_after": None,
@@ -452,6 +453,77 @@ def explain_prompt_route(
         return explain_prompt(body.user_input, body.full_prompt, body.lang or "fr")
     except Exception:
         raise HTTPException(status_code=502, detail="Analyse impossible, réessayez.")
+
+
+# ══════════════════════════════════════════════════════
+# PROFIL — personnalisation automatique des prompts
+# ══════════════════════════════════════════════════════
+import json as _json
+
+PROFILE_TONES = {"", "formel", "amical", "direct", "pedagogique"}
+
+
+class ProfileIn(BaseModel):
+    job:      str  = Field("", max_length=80)
+    tone:     str  = Field("", max_length=20)
+    projects: str  = Field("", max_length=300)
+    enabled:  bool = True
+
+
+def _clean_text(value: str) -> str:
+    return " ".join((value or "").split())
+
+
+def _profile_of(user) -> dict:
+    try:
+        data = _json.loads(getattr(user, "profile", "") or "{}")
+        return data if isinstance(data, dict) else {}
+    except ValueError:
+        return {}
+
+
+@app.get("/my-profile")
+@limiter.limit("30/minute")
+async def get_profile(request: Request, current_user: User = Depends(get_current_user)):
+    return {"profile": _profile_of(current_user)}
+
+
+@app.put("/my-profile")
+@limiter.limit("10/minute")
+async def save_profile(
+    request: Request,
+    body: ProfileIn,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if body.tone not in PROFILE_TONES:
+        raise HTTPException(status_code=422, detail="Ton invalide.")
+    user = db.query(User).filter(User.id == current_user.id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable.")
+    data = {
+        "job": _clean_text(body.job),
+        "tone": body.tone,
+        "projects": _clean_text(body.projects),
+        "enabled": body.enabled,
+    }
+    user.profile = _json.dumps(data, ensure_ascii=False)
+    db.commit()
+    return {"profile": data}
+
+
+@app.delete("/my-profile")
+@limiter.limit("10/minute")
+async def delete_profile(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(User).filter(User.id == current_user.id).first()
+    if user:
+        user.profile = ""
+        db.commit()
+    return {"message": "Profil supprimé."}
 
 # Route : Infos plan utilisateur 
 
