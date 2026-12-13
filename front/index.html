@@ -905,6 +905,31 @@ svg#flow{display:block;width:100%;overflow:visible;}
 [data-theme="dark"] .pf-btn.primary{background:var(--amber);border-color:var(--amber);color:#fff}
 [data-theme="dark"] .lib-tab.active{background:var(--amber);border-color:var(--amber);color:#fff}
 [data-theme="dark"] .lib-item:hover{background:#2a1f10}
+
+/* ── Boutons Bibliothèque / Profil sur la ligne des modes ── */
+.pf-inline{display:flex;gap:.5rem;margin-left:auto;flex-wrap:wrap}
+.pf-inline .pf-open-btn{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.08em;padding:.45em 1em;border-radius:100px;white-space:nowrap}
+.pf-inline .pf-open-btn small{font-size:.55rem;opacity:.7}
+@media(max-width:600px){.pf-inline{margin-left:0;width:100%}.pf-inline .pf-open-btn small{display:none}}
+
+/* ── Boutons élevés : Bibliothèque / Mon profil ── */
+.pf-btn-el{display:inline-flex;align-items:center;gap:.55rem;font-family:'Instrument Sans',sans-serif;font-size:.8rem;font-weight:600;color:var(--ink);background:linear-gradient(180deg,#ffffff 0%,#fbf8f3 100%);border:1px solid var(--border);border-radius:12px;padding:.4rem .8rem .4rem .4rem;cursor:pointer;box-shadow:0 1px 2px rgba(26,22,18,.06),0 4px 12px rgba(26,22,18,.07);transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s,border-color .18s}
+.pf-btn-el:hover{transform:translateY(-2px);border-color:rgba(232,116,12,.45);box-shadow:0 2px 4px rgba(26,22,18,.06),0 10px 22px rgba(232,116,12,.16)}
+.pf-btn-el:active{transform:translateY(0);box-shadow:0 1px 2px rgba(26,22,18,.08)}
+.pf-btn-el:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.pf-ico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:var(--amber-lt);color:var(--amber);transition:background .18s,color .18s}
+.pf-btn-el:hover .pf-ico{background:var(--amber);color:#fff}
+.pf-kbd{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.04em;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:.1rem .36rem}
+.pf-dot{display:none;position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #fff}
+.pf-dot.on{display:block}
+[data-theme="dark"] .pf-btn-el{background:linear-gradient(180deg,#1f1c18 0%,#171512 100%);border-color:#2a2620;color:#f0ece4;box-shadow:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.35)}
+[data-theme="dark"] .pf-btn-el:hover{border-color:rgba(232,116,12,.55);box-shadow:0 2px 4px rgba(0,0,0,.4),0 10px 24px rgba(232,116,12,.18)}
+[data-theme="dark"] .pf-ico{background:#2a1f10}
+[data-theme="dark"] .pf-btn-el:hover .pf-ico{background:var(--amber)}
+[data-theme="dark"] .pf-kbd{background:#111010;border-color:#2a2620;color:#8a857d}
+[data-theme="dark"] .pf-dot{border-color:#1f1c18}
+@media(max-width:600px){.pf-inline .pf-btn-el{flex:1;justify-content:center}.pf-kbd{display:none}}
+@media(prefers-reduced-motion:reduce){.pf-btn-el{transition:none}.pf-btn-el:hover{transform:none}}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -972,12 +997,20 @@ svg#flow{display:block;width:100%;overflow:visible;}
         <button class="mode-btn active" id="mode-concis" onclick="setMode('concis')">⚡ <span id="lbl-mode-concis">Concis</span></button>
         <button class="mode-btn" id="mode-complet" onclick="setMode('complet')">📋 <span id="lbl-mode-complet">Complet</span></button>
         <button class="mode-btn pro-mode" id="mode-expert" onclick="setMode('expert')">🚀 <span id="lbl-mode-expert">Expert</span> <span class="mode-badge">PRO</span></button>
+      
+        <div class="pf-inline">
+          <button type="button" class="pf-btn-el" onclick="openLibrary()" aria-label="Ouvrir la bibliothèque de prompts">
+            <span class="pf-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <span class="pf-txt">Bibliothèque</span>
+            <kbd class="pf-kbd" id="pf-kbd">Ctrl K</kbd>
+          </button>
+          <button type="button" class="pf-btn-el" id="pf-profile-btn" onclick="openProfile()" aria-label="Ouvrir mon profil">
+            <span class="pf-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><i class="pf-dot" id="pf-dot"></i></span>
+            <span class="pf-txt">Mon profil</span>
+          </button>
+        </div>
       </div>
       
-      <div class="pf-row">
-        <button type="button" class="pf-open-btn" onclick="openLibrary()">📚 Bibliothèque <small>Ctrl+K</small></button>
-        <button type="button" class="pf-open-btn" onclick="openProfile()">👤 Mon profil</button>
-      </div>
       <div class="target-row">
         <label for="target-model">🎯 Pour quelle IA ?</label>
         <select class="target-select" id="target-model" onchange="saveTarget()">
@@ -2642,6 +2675,43 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') { closeLibrary(); closeProfile(); }
 });
+
+
+// ═══════════════════════════════════════════════
+// BOUTONS ÉLEVÉS : raccourci adapté + pastille profil actif
+// ═══════════════════════════════════════════════
+(function () {
+  const k = document.getElementById('pf-kbd');
+  if (k && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) k.textContent = '⌘ K';
+})();
+
+async function refreshProfileDot() {
+  const dot = document.getElementById('pf-dot');
+  const btn = document.getElementById('pf-profile-btn');
+  if (!dot) return;
+  if (!authToken) { dot.classList.remove('on'); return; }
+  try {
+    const res = await fetch(`${API}/my-profile`, { headers: { 'Authorization': `Bearer ${authToken}` } });
+    if (!res.ok) { dot.classList.remove('on'); return; }
+    const p = (await res.json()).profile || {};
+    const active = !!(p.job || p.tone || p.projects) && p.enabled !== false;
+    dot.classList.toggle('on', active);
+    if (btn) btn.title = active ? 'Profil actif : vos prompts sont personnalisés' : 'Mon profil';
+  } catch (e) { /* silencieux : la pastille est un simple confort */ }
+}
+
+// Rafraîchit la pastille après chaque action qui change le profil ou la session
+['saveProfile', 'deleteProfile', 'logout', 'submitAuth'].forEach(name => {
+  const orig = window[name];
+  if (typeof orig !== 'function') return;
+  window[name] = function () {
+    const r = orig.apply(this, arguments);
+    Promise.resolve(r).then(refreshProfileDot);
+    return r;
+  };
+});
+
+refreshProfileDot();
 
 </script>
 

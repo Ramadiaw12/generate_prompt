@@ -874,6 +874,43 @@ svg#flow{display:block;width:100%;overflow:visible;}
 .action-btn.fav:hover { color: #c2570a !important; }
 .action-btn.fav.active { color: #c2570a !important; background: #ffe3c2 !important; }
 [data-theme="dark"] .action-btn.fav.active { color: #ff8a1f !important; background: #2a1f10 !important; }
+
+/* ── Profil + Bibliothèque ── */
+.pf-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem}
+.pf-open-btn{font-family:'Instrument Sans',sans-serif;font-size:.78rem;font-weight:600;padding:.4em 1em;border-radius:100px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);cursor:pointer;transition:all .18s}
+.pf-open-btn:hover{border-color:var(--amber);color:var(--amber)}
+.pf-open-btn small{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);margin-inline-start:.3rem}
+.pf-overlay{position:fixed;inset:0;background:rgba(26,22,18,.5);backdrop-filter:blur(8px);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.pf-overlay.open{opacity:1;pointer-events:all}
+.pf-modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.6rem;width:92%;max-width:480px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.pf-modal h3{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--ink);margin-bottom:.4rem}
+.pf-hint{font-size:.72rem;color:var(--muted);margin-bottom:.9rem;line-height:1.5}
+.pf-label{display:block;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:.7rem 0 .3rem}
+.pf-input{width:100%;font-family:'Instrument Sans',sans-serif;font-size:.86rem;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:.55em .8em;outline:none}
+.pf-input:focus{border-color:var(--amber)}
+.pf-check{display:flex;align-items:center;gap:.5rem;margin-top:.8rem;font-size:.78rem;color:var(--ink)}
+.pf-btns{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.1rem;flex-wrap:wrap}
+.pf-btn{font-family:'Instrument Sans',sans-serif;font-size:.8rem;font-weight:600;padding:.5em 1.1em;border-radius:100px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer}
+.pf-btn.primary{background:var(--amber);border-color:var(--amber);color:#fff}
+.lib-tabs{display:flex;gap:.4rem;margin:.6rem 0 .8rem}
+.lib-tab{font-family:'DM Mono',monospace;font-size:.65rem;padding:.4em .9em;border-radius:100px;border:1.5px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer}
+.lib-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lib-pack{margin-bottom:.9rem}
+.lib-pack-title{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:.4rem}
+.lib-item{display:block;width:100%;text-align:start;padding:.55rem .75rem;margin-bottom:.35rem;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-size:.8rem;font-weight:600;cursor:pointer;line-height:1.45;font-family:inherit}
+.lib-item:hover{border-color:var(--amber);background:var(--amber-lt)}
+.lib-item small{display:block;font-weight:400;color:var(--muted);margin-top:.15rem}
+[data-theme="dark"] .pf-modal{background:#1a1814;border-color:#2a2620}
+[data-theme="dark"] .pf-input,[data-theme="dark"] .lib-item,[data-theme="dark"] .pf-open-btn,[data-theme="dark"] .pf-btn,[data-theme="dark"] .lib-tab{background:#111010;color:#f0ece4;border-color:#2a2620}
+[data-theme="dark"] .pf-btn.primary{background:var(--amber);border-color:var(--amber);color:#fff}
+[data-theme="dark"] .lib-tab.active{background:var(--amber);border-color:var(--amber);color:#fff}
+[data-theme="dark"] .lib-item:hover{background:#2a1f10}
+
+/* ── Boutons Bibliothèque / Profil sur la ligne des modes ── */
+.pf-inline{display:flex;gap:.5rem;margin-left:auto;flex-wrap:wrap}
+.pf-inline .pf-open-btn{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.08em;padding:.45em 1em;border-radius:100px;white-space:nowrap}
+.pf-inline .pf-open-btn small{font-size:.55rem;opacity:.7}
+@media(max-width:600px){.pf-inline{margin-left:0;width:100%}.pf-inline .pf-open-btn small{display:none}}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -941,6 +978,11 @@ svg#flow{display:block;width:100%;overflow:visible;}
         <button class="mode-btn active" id="mode-concis" onclick="setMode('concis')">⚡ <span id="lbl-mode-concis">Concis</span></button>
         <button class="mode-btn" id="mode-complet" onclick="setMode('complet')">📋 <span id="lbl-mode-complet">Complet</span></button>
         <button class="mode-btn pro-mode" id="mode-expert" onclick="setMode('expert')">🚀 <span id="lbl-mode-expert">Expert</span> <span class="mode-badge">PRO</span></button>
+      
+        <div class="pf-inline">
+          <button type="button" class="pf-open-btn" onclick="openLibrary()">📚 Bibliothèque <small>Ctrl+K</small></button>
+          <button type="button" class="pf-open-btn" onclick="openProfile()">👤 Mon profil</button>
+        </div>
       </div>
       
       <div class="target-row">
@@ -953,7 +995,7 @@ svg#flow{display:block;width:100%;overflow:visible;}
           <option value="deepseek">DeepSeek</option>
         </select>
       </div>
-      <textarea class="gen-textarea" id="user-input-field" placeholder="Ex : Assistant pour rédiger des emails pro..." rows="4"></textarea>
+      <textarea class="gen-textarea" maxlength="2000" id="user-input-field" placeholder="Ex : Assistant pour rédiger des emails pro..." rows="4"></textarea>
       <div class="gen-footer">
         <span class="gen-hint" id="gen-hint">CONCIS · 2-3 LIGNES</span>
         <button class="gen-submit" id="gen-btn" onclick="generatePrompt()">
@@ -1861,14 +1903,15 @@ document.getElementById('overlay').addEventListener('click', e => { if(e.target=
 // GOOGLE TOKEN + INIT
 // 
 function readGoogleToken() {
-  const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const params = hashParams.get('token') ? hashParams : new URLSearchParams(window.location.search);
   const token = params.get('token');
   const email = params.get('email');
   if (token && email) {
     authToken = token; userEmail = email;
     localStorage.setItem('auth_token', token);
     localStorage.setItem('user_email', email);
-    window.history.replaceState({}, document.title, '/');
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 }
 
@@ -2427,6 +2470,186 @@ function loadTarget() {
 }
 loadTarget();
 
+
+// ═══════════════════════════════════════════════
+// PROFIL + BIBLIOTHÈQUE
+// ═══════════════════════════════════════════════
+function pfToast(m) { if (typeof showToast === 'function') showToast(m); }
+
+function openProfile() {
+  if (!authToken) { openAuth('login'); return; }
+  document.getElementById('profile-modal-overlay').classList.add('open');
+  loadProfile();
+}
+function closeProfile() { document.getElementById('profile-modal-overlay').classList.remove('open'); }
+
+async function loadProfile() {
+  try {
+    const res = await fetch(`${API}/my-profile`, { headers: { 'Authorization': `Bearer ${authToken}` } });
+    if (res.status === 401) { logout(); openAuth('login'); return; }
+    const p = (await res.json()).profile || {};
+    document.getElementById('pf-job').value = p.job || '';
+    document.getElementById('pf-tone').value = p.tone || '';
+    document.getElementById('pf-projects').value = p.projects || '';
+    document.getElementById('pf-enabled').checked = p.enabled !== false;
+  } catch (err) { console.error('loadProfile:', err); }
+}
+
+async function saveProfile() {
+  const body = {
+    job: document.getElementById('pf-job').value,
+    tone: document.getElementById('pf-tone').value,
+    projects: document.getElementById('pf-projects').value,
+    enabled: document.getElementById('pf-enabled').checked
+  };
+  try {
+    const res = await fetch(`${API}/my-profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error('save');
+    pfToast('👤 Profil enregistré');
+    closeProfile();
+  } catch (err) { pfToast('❌ Profil non enregistré'); }
+}
+
+async function deleteProfile() {
+  if (!confirm('Effacer votre profil ?')) return;
+  try {
+    await fetch(`${API}/my-profile`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${authToken}` } });
+    ['pf-job', 'pf-tone', 'pf-projects'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('pf-enabled').checked = true;
+    pfToast('🗑️ Profil effacé');
+  } catch (err) { pfToast('❌ Erreur'); }
+}
+
+const LIBRARY = [
+  { icon: '🎓', name: { fr: 'Enseignants', ar: 'المعلمون' }, items: [
+    { t: { fr: 'Plan de cours', ar: 'خطة درس' }, i: {
+      fr: "Préparer un plan de cours de 2 heures sur [sujet] pour des étudiants de niveau [niveau], avec objectifs, activités et évaluation finale.",
+      ar: "إعداد خطة درس مدتها ساعتان حول [الموضوع] لطلاب مستوى [المستوى] مع الأهداف والأنشطة والتقييم النهائي." } },
+    { t: { fr: 'Quiz corrigé', ar: 'اختبار مع التصحيح' }, i: {
+      fr: "Créer un quiz de 10 questions à choix multiples sur [sujet] avec corrigé et explication de chaque réponse.",
+      ar: "إنشاء اختبار من 10 أسئلة اختيار من متعدد حول [الموضوع] مع التصحيح وشرح كل إجابة." } }
+  ] },
+  { icon: '📚', name: { fr: 'Étudiants', ar: 'الطلاب' }, items: [
+    { t: { fr: 'Fiche de révision', ar: 'بطاقة مراجعة' }, i: {
+      fr: "Résumer un cours sur [sujet] en fiche de révision claire avec les définitions clés et 5 questions d'auto-évaluation.",
+      ar: "تلخيص درس حول [الموضوع] في بطاقة مراجعة واضحة مع التعريفات الأساسية و5 أسئلة للتقييم الذاتي." } },
+    { t: { fr: 'Explication simple', ar: 'شرح مبسط' }, i: {
+      fr: "Expliquer [concept] simplement avec une analogie et un exemple concret, comme à un étudiant de première année.",
+      ar: "شرح [المفهوم] ببساطة مع تشبيه ومثال واقعي كأنني طالب في السنة الأولى." } }
+  ] },
+  { icon: '💼', name: { fr: 'Freelances', ar: 'العاملون المستقلون' }, items: [
+    { t: { fr: 'Proposition commerciale', ar: 'عرض تجاري' }, i: {
+      fr: "Rédiger une proposition commerciale pour un client qui veut [projet], avec périmètre, délais, tarif et conditions.",
+      ar: "كتابة عرض تجاري لعميل يريد [المشروع] مع النطاق والمدة والسعر والشروط." } },
+    { t: { fr: 'Relance de facture', ar: 'تذكير بفاتورة' }, i: {
+      fr: "Rédiger un email de relance poli pour une facture impayée depuis 15 jours, ton ferme mais courtois.",
+      ar: "كتابة رسالة بريد تذكير مهذبة بشأن فاتورة غير مدفوعة منذ 15 يوماً بنبرة حازمة ولكن لبقة." } }
+  ] },
+  { icon: '📱', name: { fr: 'Community managers', ar: 'مديرو المجتمعات الرقمية' }, items: [
+    { t: { fr: 'Calendrier éditorial', ar: 'جدول تحريري' }, i: {
+      fr: "Créer un calendrier éditorial de 2 semaines pour une marque de [secteur] sur LinkedIn et Instagram, avec idées de posts et horaires.",
+      ar: "إنشاء جدول تحريري لأسبوعين لعلامة في مجال [القطاع] على لينكدإن وإنستغرام مع أفكار المنشورات والتوقيتات." } },
+    { t: { fr: 'Commentaire négatif', ar: 'تعليق سلبي' }, i: {
+      fr: "Répondre à un commentaire négatif d'un client sur [réseau] de façon professionnelle et empathique.",
+      ar: "الرد على تعليق سلبي من عميل على [المنصة] بشكل مهني ومتعاطف." } }
+  ] },
+  { icon: '⚖️', name: { fr: 'Juristes', ar: 'القانونيون' }, items: [
+    { t: { fr: "Résumé d'un contrat", ar: 'تلخيص عقد' }, i: {
+      fr: "Résumer un contrat de [type] en listant les obligations de chaque partie, les risques et les clauses à vérifier.",
+      ar: "تلخيص عقد [النوع] مع بيان التزامات كل طرف والمخاطر والبنود الواجب التحقق منها." } },
+    { t: { fr: 'Note juridique', ar: 'مذكرة قانونية' }, i: {
+      fr: "Rédiger une note juridique structurée sur [question] : faits, problème de droit, règles applicables, analyse et conclusion.",
+      ar: "كتابة مذكرة قانونية منظمة حول [المسألة]: الوقائع والإشكال القانوني والقواعد المنطبقة والتحليل والخلاصة." } }
+  ] }
+];
+
+let libTab = 'packs';
+
+function libEl(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function openLibrary() {
+  if (!authToken) { openAuth('signup'); return; }
+  document.getElementById('library-modal-overlay').classList.add('open');
+  renderLibrary();
+}
+function closeLibrary() { document.getElementById('library-modal-overlay').classList.remove('open'); }
+function setLibTab(tab) { libTab = tab; renderLibrary(); }
+
+function useIdea(text) {
+  const ta = document.getElementById('user-input-field');
+  ta.value = text;
+  closeLibrary();
+  ta.focus();
+  const a = text.indexOf('['), b = text.indexOf(']');
+  if (a > -1 && b > a) ta.setSelectionRange(a, b + 1);
+}
+
+async function renderLibrary() {
+  const box = document.getElementById('lib-body');
+  box.replaceChildren();
+  document.getElementById('lib-tab-packs').classList.toggle('active', libTab === 'packs');
+  document.getElementById('lib-tab-favs').classList.toggle('active', libTab === 'favs');
+
+  if (libTab === 'packs') {
+    const lang = currentLang === 'ar' ? 'ar' : 'fr';
+    LIBRARY.forEach(pack => {
+      const wrap = libEl('div', 'lib-pack');
+      wrap.appendChild(libEl('div', 'lib-pack-title', pack.icon + ' ' + pack.name[lang]));
+      pack.items.forEach(item => {
+        const b = libEl('button', 'lib-item', item.t[lang]);
+        b.type = 'button';
+        b.appendChild(libEl('small', '', item.i[lang]));
+        b.onclick = () => useIdea(item.i[lang]);
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+    });
+    return;
+  }
+
+  box.appendChild(libEl('div', 'pf-hint', 'Chargement…'));
+  try {
+    const res = await fetch(`${API}/my-prompts/favorites`, { headers: { 'Authorization': `Bearer ${authToken}` } });
+    if (res.status === 401) { logout(); closeLibrary(); openAuth('login'); return; }
+    const data = await res.json();
+    box.replaceChildren();
+    if (!data.prompts || !data.prompts.length) {
+      box.appendChild(libEl('div', 'pf-hint', "Aucun favori pour le moment : cliquez sur ☆ dans l'historique."));
+      return;
+    }
+    data.prompts.forEach(p => {
+      const b = libEl('button', 'lib-item', p.user_input);
+      b.type = 'button';
+      b.appendChild(libEl('small', '', 'Cliquer pour copier le prompt'));
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText(p.full_prompt || ''); pfToast('📋 Prompt copié'); }
+        catch (e) { pfToast('❌ Copie impossible'); }
+      };
+      box.appendChild(b);
+    });
+  } catch (err) {
+    box.replaceChildren(libEl('div', 'pf-hint', 'Chargement impossible.'));
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+    e.preventDefault();
+    const o = document.getElementById('library-modal-overlay');
+    if (o.classList.contains('open')) closeLibrary(); else openLibrary();
+  }
+  if (e.key === 'Escape') { closeLibrary(); closeProfile(); }
+});
+
 </script>
 
 <!--  Footer  -->
@@ -2460,6 +2683,45 @@ loadTarget();
       <button class="folder-btn cancel" onclick="closeFolderModal()">Annuler</button>
       <button class="folder-btn confirm" onclick="createFolder()">Créer le dossier</button>
     </div>
+  </div>
+</div>
+
+<!-- ── Profil ── -->
+<div class="pf-overlay" id="profile-modal-overlay" onclick="if(event.target===this)closeProfile()">
+  <div class="pf-modal">
+    <h3>👤 Mon profil</h3>
+    <div class="pf-hint">Facultatif. Utilisé pour personnaliser automatiquement vos prompts. Modifiable ou effaçable à tout moment.</div>
+    <label class="pf-label" for="pf-job">Métier</label>
+    <input class="pf-input" id="pf-job" maxlength="80" placeholder="Ex : enseignante en data, freelance, juriste…">
+    <label class="pf-label" for="pf-tone">Ton préféré</label>
+    <select class="pf-input" id="pf-tone">
+      <option value="">Aucun</option>
+      <option value="formel">Formel et professionnel</option>
+      <option value="amical">Chaleureux et accessible</option>
+      <option value="direct">Direct et concis</option>
+      <option value="pedagogique">Pédagogique</option>
+    </select>
+    <label class="pf-label" for="pf-projects">Projets en cours</label>
+    <textarea class="pf-input" id="pf-projects" rows="3" maxlength="300" placeholder="Ex : cours de data pour des étudiants, lancement d'un SaaS…"></textarea>
+    <label class="pf-check"><input type="checkbox" id="pf-enabled" checked> Personnaliser mes prompts avec ce profil</label>
+    <div class="pf-btns">
+      <button type="button" class="pf-btn" onclick="deleteProfile()">Effacer</button>
+      <button type="button" class="pf-btn" onclick="closeProfile()">Fermer</button>
+      <button type="button" class="pf-btn primary" onclick="saveProfile()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Bibliothèque ── -->
+<div class="pf-overlay" id="library-modal-overlay" onclick="if(event.target===this)closeLibrary()">
+  <div class="pf-modal">
+    <h3>📚 Bibliothèque de prompts</h3>
+    <div class="lib-tabs">
+      <button type="button" class="lib-tab active" id="lib-tab-packs" onclick="setLibTab('packs')">Packs métiers</button>
+      <button type="button" class="lib-tab" id="lib-tab-favs" onclick="setLibTab('favs')">⭐ Mes favoris</button>
+    </div>
+    <div id="lib-body"></div>
+    <div class="pf-btns"><button type="button" class="pf-btn" onclick="closeLibrary()">Fermer</button></div>
   </div>
 </div>
 </body>
