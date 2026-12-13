@@ -13,7 +13,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://prompt-craft26.netlify.app/*"],
+      "matches": ["https://getpromptcraft.org/*"],
       "js": ["content-site.js"],
       "run_at": "document_idle"
     }
