@@ -3,7 +3,7 @@
   window.__pcLoaded = true;
 
   const host = document.createElement("div");
-  host.style.cssText = "all:initial;position:fixed;right:16px;bottom:96px;z-index:2147483647;";
+  host.style.cssText = "all:initial;position:fixed;right:12px;bottom:calc(110px + env(safe-area-inset-bottom,0px));z-index:2147483647;";
   const root = host.attachShadow({ mode: "closed" });
 
   const style = document.createElement("style");
@@ -12,7 +12,7 @@
     button{font:600 13px system-ui,sans-serif;cursor:pointer;border:0;border-radius:999px;padding:9px 14px;background:#e8740c;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)}
     button.ghost{background:#2a2620;box-shadow:none}
     button:disabled{opacity:.6;cursor:wait}
-    .panel{display:none;position:absolute;right:0;bottom:48px;width:360px;max-width:80vw;background:#1a1612;color:#f0ece4;border-radius:14px;padding:12px;font:13px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+    .panel{display:none;position:absolute;right:0;bottom:48px;width:min(360px,86vw);background:#1a1612;color:#f0ece4;border-radius:14px;padding:12px;font:13px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)}
     .panel pre{white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;margin:0 0 10px;font:12px/1.5 ui-monospace,monospace}
     .row{display:flex;gap:8px;justify-content:flex-end}
     .toast{display:none;position:absolute;right:0;bottom:48px;background:#1a1612;color:#fff;padding:8px 12px;border-radius:10px;font:12px system-ui,sans-serif;max-width:300px}

@@ -58,6 +58,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
+  if (!chrome.contextMenus) return; // absent sur Firefox Android
   chrome.contextMenus.create({
     id: "pc-improve",
     title: "Transformer en prompt avec PromptCraft",
@@ -66,7 +67,7 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+if (chrome.contextMenus) chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== "pc-improve" || !tab || !tab.id) return;
   const result = await improve(info.selectionText, tab.url);
   chrome.tabs.sendMessage(tab.id, Object.assign({ type: "RESULT" }, result));
