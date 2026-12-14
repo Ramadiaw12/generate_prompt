@@ -954,6 +954,31 @@ svg#flow{display:block;width:100%;overflow:visible;}
 [data-theme="dark"] .mode-el.active .mode-ico{background:#3a2711}
 @media(max-width:600px){.mode-el{flex:1 1 auto;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.mode-el,.mode-ico{transition:none}.mode-el.active,.mode-el .mode-badge{animation:none}.mode-el:hover,.mode-el:hover .mode-ico{transform:none}}
+
+/* ── En-tête : boutons à droite du titre ── */
+.gen-card-header{flex-wrap:wrap;gap:.8rem}
+.gen-card-header .pf-inline{margin:0;justify-content:flex-end}
+
+/* ── Choix de l'IA : pastilles ── */
+.tg-wrap{margin-bottom:.9rem}
+.tg-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem}
+.tg-label{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.08em;color:var(--muted)}
+.tg-hint{font-size:.72rem;font-weight:600;color:var(--amber)}
+.tg-group{display:flex;gap:.45rem;flex-wrap:wrap}
+.tg-chip{display:inline-flex;align-items:center;gap:.5rem;font-family:'Instrument Sans',sans-serif;font-size:.8rem;font-weight:600;color:var(--ink);background:linear-gradient(180deg,#ffffff 0%,#fbf8f3 100%);border:1.5px solid var(--border);border-radius:100px;padding:.4rem .9rem .4rem .6rem;cursor:pointer;box-shadow:0 1px 2px rgba(26,22,18,.05),0 3px 8px rgba(26,22,18,.05);transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s,border-color .18s,background .18s}
+.tg-chip:hover{transform:translateY(-2px);border-color:rgba(232,116,12,.45);box-shadow:0 2px 4px rgba(26,22,18,.06),0 8px 18px rgba(232,116,12,.14)}
+.tg-chip:active{transform:scale(.97)}
+.tg-chip:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.tg-chip[aria-pressed="true"]{border-color:var(--amber);background:linear-gradient(180deg,#fff7ec 0%,#ffeed9 100%);box-shadow:0 0 0 3px rgba(232,116,12,.16),0 6px 16px rgba(232,116,12,.18);animation:tgPop .35s cubic-bezier(.34,1.56,.64,1)}
+.tg-chip[aria-pressed="true"]::after{content:'✓';font-size:.72rem;font-weight:700;color:var(--amber)}
+.tg-dot{width:10px;height:10px;border-radius:50%;background:var(--c,var(--amber));box-shadow:0 0 0 3px rgba(138,133,125,.2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#e8740c) 22%,transparent);flex-shrink:0;font-style:normal}
+.tg-dot--auto{width:auto;height:auto;background:none;box-shadow:none;font-size:.85rem;line-height:1}
+@keyframes tgPop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+[data-theme="dark"] .tg-chip{background:linear-gradient(180deg,#1f1c18 0%,#171512 100%);border-color:#2a2620;color:#f0ece4;box-shadow:0 1px 2px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3)}
+[data-theme="dark"] .tg-chip:hover{border-color:rgba(232,116,12,.55)}
+[data-theme="dark"] .tg-chip[aria-pressed="true"]{background:linear-gradient(180deg,#2e1f0d 0%,#241709 100%);border-color:var(--amber);color:#fff}
+@media(max-width:600px){.tg-chip{flex:1 1 auto;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.tg-chip{transition:none}.tg-chip[aria-pressed="true"]{animation:none}.tg-chip:hover{transform:none}}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -1007,6 +1032,17 @@ svg#flow{display:block;width:100%;overflow:visible;}
   <div class="gen-card">
     <div class="gen-card-header">
       <div class="gen-card-title"><span id="lbl-gen-title">Générer votre</span> <em id="lbl-gen-title-em">prompt</em></div>
+      <div class="pf-inline">
+        <button type="button" class="pf-btn-el" id="pf-lib-btn" onclick="openLibrary()" aria-label="Ouvrir la bibliothèque de prompts">
+          <span class="pf-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span class="pf-txt" id="pf-lbl-lib">Bibliothèque</span>
+          <kbd class="pf-kbd" id="pf-kbd">Ctrl K</kbd>
+        </button>
+        <button type="button" class="pf-btn-el" id="pf-profile-btn" onclick="openProfile()" aria-label="Ouvrir mon profil">
+          <span class="pf-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><i class="pf-dot" id="pf-dot"></i></span>
+          <span class="pf-txt" id="pf-lbl-prof">Mon profil</span>
+        </button>
+      </div>
     </div>
     <div class="gen-locked" id="gen-locked">
       <div class="gen-locked-icon">🔒</div>
@@ -1021,29 +1057,21 @@ svg#flow{display:block;width:100%;overflow:visible;}
         <button type="button" class="mode-el active" id="mode-concis" onclick="setMode('concis')"><span class="mode-ico" aria-hidden="true">⚡</span><span id="lbl-mode-concis">Concis</span></button>
         <button type="button" class="mode-el" id="mode-complet" onclick="setMode('complet')"><span class="mode-ico" aria-hidden="true">📋</span><span id="lbl-mode-complet">Complet</span></button>
         <button type="button" class="mode-el mode-el--pro" id="mode-expert" onclick="setMode('expert')"><span class="mode-ico" aria-hidden="true">🚀</span><span id="lbl-mode-expert">Expert</span> <span class="mode-badge">PRO</span></button>
-      
-        <div class="pf-inline">
-          <button type="button" class="pf-btn-el" onclick="openLibrary()" aria-label="Ouvrir la bibliothèque de prompts">
-            <span class="pf-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-            <span class="pf-txt">Bibliothèque</span>
-            <kbd class="pf-kbd" id="pf-kbd">Ctrl K</kbd>
-          </button>
-          <button type="button" class="pf-btn-el" id="pf-profile-btn" onclick="openProfile()" aria-label="Ouvrir mon profil">
-            <span class="pf-ico"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><i class="pf-dot" id="pf-dot"></i></span>
-            <span class="pf-txt">Mon profil</span>
-          </button>
-        </div>
       </div>
       
-      <div class="target-row">
-        <label for="target-model">🎯 Pour quelle IA ?</label>
-        <select class="target-select" id="target-model" onchange="saveTarget()">
-          <option value="">Auto (toutes)</option>
-          <option value="chatgpt">ChatGPT</option>
-          <option value="claude">Claude</option>
-          <option value="gemini">Gemini</option>
-          <option value="deepseek">DeepSeek</option>
-        </select>
+      <div class="tg-wrap">
+        <div class="tg-head">
+          <span class="tg-label" id="tg-label">🎯 Pour quelle IA ?</span>
+          <span class="tg-hint" id="tg-hint"></span>
+        </div>
+        <input type="hidden" id="target-model" value="">
+        <div class="tg-group" role="group" aria-labelledby="tg-label">
+          <button type="button" class="tg-chip" data-value="" aria-pressed="true" onclick="setTarget(this.dataset.value)"><i class="tg-dot tg-dot--auto">✨</i><span id="tg-auto">Auto</span></button>
+          <button type="button" class="tg-chip" data-value="chatgpt" aria-pressed="false" onclick="setTarget(this.dataset.value)"><i class="tg-dot" style="--c:#10a37f"></i>ChatGPT</button>
+          <button type="button" class="tg-chip" data-value="claude" aria-pressed="false" onclick="setTarget(this.dataset.value)"><i class="tg-dot" style="--c:#cc8844"></i>Claude</button>
+          <button type="button" class="tg-chip" data-value="gemini" aria-pressed="false" onclick="setTarget(this.dataset.value)"><i class="tg-dot" style="--c:#4285f4"></i>Gemini</button>
+          <button type="button" class="tg-chip" data-value="deepseek" aria-pressed="false" onclick="setTarget(this.dataset.value)"><i class="tg-dot" style="--c:#6366f1"></i>DeepSeek</button>
+        </div>
       </div>
       <textarea class="gen-textarea" maxlength="2000" id="user-input-field" placeholder="Ex : Assistant pour rédiger des emails pro..." rows="4"></textarea>
       <div class="gen-footer">
@@ -2504,21 +2532,6 @@ async function explainPrompt() {
 }
 
 
-// ═══════════════════════════════════════════════
-// MODÈLE CIBLE
-// ═══════════════════════════════════════════════
-function getTarget() {
-  const el = document.getElementById('target-model');
-  return el ? el.value : '';
-}
-function saveTarget() {
-  localStorage.setItem('pc_target', getTarget());
-}
-function loadTarget() {
-  const el = document.getElementById('target-model');
-  if (el) el.value = localStorage.getItem('pc_target') || '';
-}
-loadTarget();
 
 
 // ═══════════════════════════════════════════════
@@ -2735,6 +2748,113 @@ async function refreshProfileDot() {
   };
 });
 
+refreshProfileDot();
+
+
+// ═══════════════════════════════════════════════
+// CHOIX DE L'IA (pastilles) + TRADUCTIONS DES BOUTONS
+// ═══════════════════════════════════════════════
+var PF_I18N = {
+  fr: { lib: 'Bibliothèque', prof: 'Mon profil', libAria: 'Ouvrir la bibliothèque de prompts', profAria: 'Ouvrir mon profil',
+        dotOn: 'Profil actif : vos prompts sont personnalisés', tgLabel: '🎯 Pour quelle IA ?', auto: 'Auto',
+        hints: { '': 'Style universel, adapté à toutes les IA', chatgpt: 'Rôle clair, étapes numérotées', claude: 'Sections balisées en XML', gemini: 'Format de sortie explicite + exemple', deepseek: 'Direct et concis' } },
+  en: { lib: 'Library', prof: 'My profile', libAria: 'Open the prompt library', profAria: 'Open my profile',
+        dotOn: 'Profile active: your prompts are personalized', tgLabel: '🎯 Which AI is it for?', auto: 'Auto',
+        hints: { '': 'Universal style that works with any AI', chatgpt: 'Clear role, numbered steps', claude: 'Sections tagged in XML', gemini: 'Explicit output format + example', deepseek: 'Direct and concise' } },
+  ar: { lib: 'المكتبة', prof: 'ملفي الشخصي', libAria: 'فتح مكتبة البرومبتات', profAria: 'فتح ملفي الشخصي',
+        dotOn: 'الملف الشخصي مفعّل: يتم تخصيص البرومبتات', tgLabel: '🎯 لأي ذكاء اصطناعي؟', auto: 'تلقائي',
+        hints: { '': 'أسلوب عام يناسب جميع النماذج', chatgpt: 'دور واضح وخطوات مرقمة', claude: 'أقسام موسومة بصيغة XML', gemini: 'صيغة مخرجات صريحة مع مثال', deepseek: 'مباشر وموجز' } }
+};
+
+function pfLang() {
+  return window.PF_I18N ? (PF_I18N[currentLang] || PF_I18N.fr) : null;
+}
+
+function getTarget() {
+  const el = document.getElementById('target-model');
+  return el ? el.value : '';
+}
+
+function updateTargetHint() {
+  const t = pfLang(), hint = document.getElementById('tg-hint');
+  if (t && hint) hint.textContent = t.hints[getTarget()] || '';
+}
+
+function setTarget(value, save) {
+  value = String(value || '');
+  if (!['', 'chatgpt', 'claude', 'gemini', 'deepseek'].includes(value)) value = '';
+  const el = document.getElementById('target-model');
+  if (el) el.value = value;
+  document.querySelectorAll('.tg-chip').forEach(c =>
+    c.setAttribute('aria-pressed', c.dataset.value === value ? 'true' : 'false'));
+  updateTargetHint();
+  if (save !== false) localStorage.setItem('pc_target', value);
+}
+
+function saveTarget() { localStorage.setItem('pc_target', getTarget()); }
+function loadTarget() { setTarget(localStorage.getItem('pc_target') || '', false); }
+
+var pfProfileActive = false;
+
+function pfUpdateTitle() {
+  const b = document.getElementById('pf-profile-btn'), t = pfLang();
+  if (b && t) b.title = pfProfileActive ? t.dotOn : t.prof;
+}
+
+async function refreshProfileDot() {
+  const dot = document.getElementById('pf-dot');
+  if (!dot) return;
+  pfProfileActive = false;
+  if (authToken) {
+    try {
+      const res = await fetch(`${API}/my-profile`, { headers: { 'Authorization': `Bearer ${authToken}` } });
+      if (res.ok) {
+        const p = (await res.json()).profile || {};
+        pfProfileActive = !!(p.job || p.tone || p.projects) && p.enabled !== false;
+      }
+    } catch (e) { /* simple confort visuel */ }
+  }
+  dot.classList.toggle('on', pfProfileActive);
+  pfUpdateTitle();
+}
+
+function applyPfLang() {
+  const t = pfLang();
+  if (!t) return;
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  set('pf-lbl-lib', t.lib);
+  set('pf-lbl-prof', t.prof);
+  set('tg-label', t.tgLabel);
+  set('tg-auto', t.auto);
+  const a = document.getElementById('pf-lib-btn');
+  if (a) a.setAttribute('aria-label', t.libAria);
+  const b = document.getElementById('pf-profile-btn');
+  if (b) b.setAttribute('aria-label', t.profAria);
+  updateTargetHint();
+  pfUpdateTitle();
+}
+
+// Boutons de l'en-tête visibles seulement quand l'utilisateur est connecté
+function pfToggleHeaderBtns() {
+  const g = document.querySelector('.gen-card-header .pf-inline');
+  if (g) g.style.display = authToken ? '' : 'none';
+}
+
+// Rejoue les traductions à chaque changement de langue, et l'affichage à chaque changement de session
+(function () {
+  const oSet = window.setLang;
+  if (typeof oSet === 'function') {
+    window.setLang = function () { const r = oSet.apply(this, arguments); applyPfLang(); return r; };
+  }
+  const oUi = window.updateUI;
+  if (typeof oUi === 'function') {
+    window.updateUI = function () { const r = oUi.apply(this, arguments); pfToggleHeaderBtns(); return r; };
+  }
+})();
+
+applyPfLang();
+loadTarget();
+pfToggleHeaderBtns();
 refreshProfileDot();
 
 </script>
